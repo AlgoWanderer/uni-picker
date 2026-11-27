@@ -269,6 +269,7 @@ export const IRELAND: UniversityData[] = [
     type: 'technological',
     website: 'https://www.atu.ie/',
     domain: 'atu.ie',
+    logoUrl: 'https://www.atu.ie/app/themes/atu-theme/assets/main/fav/apple-touch-icon.png',
     qs: null,
     tier: 4,
     fees: {

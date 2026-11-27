@@ -25,8 +25,8 @@ export default function Logo({ uni, size = 40 }: { uni: University; size?: numbe
   return (
     <span className={box} style={{ width: size, height: size }}>
       <img
-        // The icon service only finds most university sites under www.
-        src={`https://www.google.com/s2/favicons?domain=www.${uni.domain}&sz=64`}
+        // The icon service only finds most university sites under www; a few need their own icon.
+        src={uni.logoUrl ?? `https://www.google.com/s2/favicons?domain=www.${uni.domain}&sz=64`}
         alt=""
         width={size * 0.7}
         height={size * 0.7}

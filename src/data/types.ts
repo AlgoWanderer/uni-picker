@@ -78,6 +78,8 @@ export interface UniversityData {
   website: string;
   /** Domain used to fetch the site icon as a logo. */
   domain: string;
+  /** The university's own icon, for sites the icon service cannot find. */
+  logoUrl?: string;
   qs: { rank: string; edition: string; source: Source } | null;
   tier: Tier;
   fees: Fees;

@@ -9,7 +9,7 @@ export interface Source {
 }
 
 export type UniType = 'national' | 'public' | 'private';
-export type Region = 'Hokkaido' | 'Tohoku' | 'Kanto' | 'Chubu' | 'Kansai' | 'Chugoku' | 'Kyushu';
+export type Region = 'Hokkaido' | 'Tohoku' | 'Kanto' | 'Chubu' | 'Kansai' | 'Chugoku' | 'Shikoku' | 'Kyushu';
 export type Course =
   | 'Computer Science'
   | 'Electrical & Electronic'
@@ -30,7 +30,7 @@ export const COURSES: Course[] = [
   'Aerospace',
   'Bio & Biomedical',
 ];
-export const REGIONS: Region[] = ['Hokkaido', 'Tohoku', 'Kanto', 'Chubu', 'Kansai', 'Chugoku', 'Kyushu'];
+export const REGIONS: Region[] = ['Hokkaido', 'Tohoku', 'Kanto', 'Chubu', 'Kansai', 'Chugoku', 'Shikoku', 'Kyushu'];
 
 /**
  * How hard admission usually is, 1 (hardest) to 4. Our own estimate from rankings and
@@ -67,8 +67,8 @@ export interface University {
   fees: Fees;
   /** Engineering fields with master's programmes. Approximate: confirm on the university site. */
   courses: Course[];
-  /** Whether some engineering master's programmes can be completed in English. */
-  englishPrograms: boolean;
+  /** Whether some engineering master's programmes can be completed in English; null = not confirmed. */
+  englishPrograms: boolean | null;
   /** A short summary written by us, not a quote. */
   knownFor: string;
 }

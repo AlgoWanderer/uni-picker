@@ -159,7 +159,7 @@ export const OTHERS: University[] = [
     prefecture: 'Shiga',
     region: 'Kansai',
     type: 'private',
-    website: 'https://www.ritsumei.ac.jp/eng/',
+    website: 'https://en.ritsumei.ac.jp/',
     domain: 'ritsumei.ac.jp',
     qs: null,
     tier: 4,

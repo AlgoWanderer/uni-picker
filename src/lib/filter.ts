@@ -19,7 +19,7 @@ export function applyFilters(unis: University[], f: Filters): University[] {
       (f.regions.length === 0 || f.regions.includes(u.region)) &&
       // A university whose fees are unknown is kept: hiding it would imply it is too expensive.
       (f.maxFirstYear === null || u.fees.firstYear === null || u.fees.firstYear <= f.maxFirstYear) &&
-      (!f.englishOnly || u.englishPrograms),
+      (!f.englishOnly || u.englishPrograms === true),
   );
 }
 

@@ -87,7 +87,7 @@ export default function UniversityCard({ uni, match, onClose }: { uni: Universit
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-stone-500">Approximate list. {uni.englishPrograms ? 'Has English-taught options. ' : ''}Confirm programmes on the university site.</p>
+          <p className="mt-2 text-xs text-stone-500">Approximate list. {uni.englishPrograms === true ? 'Has English-taught options. ' : uni.englishPrograms === null ? 'English-taught options not confirmed. ' : ''}Confirm programmes on the university site.</p>
         </div>
       </section>
 

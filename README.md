@@ -11,7 +11,7 @@ The tags are an estimate of grade fit only. Japanese master's admissions are mos
 
 ## Data
 
-25 universities, checked November 2026, in `src/data/`.
+50 universities (33 national, 4 public, 13 private), checked November 2026, in `src/data/`.
 
 - **Fees** come from each university's official fee pages or PDFs. National universities that charge the government standard (¥282,000 entrance, ¥535,800 a year) cite that standard.
 - **Rankings** are from the QS World University Rankings 2027.

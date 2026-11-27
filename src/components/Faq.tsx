@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { DATA_CHECKED, type Country } from '../data';
+import { STRONG_MARGIN } from '../lib/match';
 
 type Item = { q: string; a: ReactNode };
 
@@ -158,7 +159,7 @@ function siteFaq(country: Country): Item[] {
   const isJapan = country.id === 'japan';
   return [
     {
-      q: 'Is "Yes" a guarantee I will get in?',
+      q: 'Is a "Strong fit" a guarantee I will get in?',
       a: "No. The tags only compare your grades with a rough range for each university's selectivity. They are an estimate, not a prediction of admission.",
     },
     ...(isJapan
@@ -179,7 +180,7 @@ function siteFaq(country: Country): Item[] {
           },
         ]),
     {
-      q: 'How are the Yes / Maybe / No tags worked out?',
+      q: 'How are the fit levels worked out?',
       a: (
         <>
           Your grades are converted to a 10-point scale (4-point × 2.5, percentage ÷ 10). Each university is put in one of four selectivity tiers, our own estimate from rankings and
@@ -187,7 +188,7 @@ function siteFaq(country: Country): Item[] {
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {Object.entries(country.bands).map(([tier, b]) => (
               <li key={tier}>
-                {b.label}: <strong>Yes</strong> from {b.yes}, <strong>Maybe</strong> from {b.maybe}, <strong>No</strong> below that.
+                {b.label}: <strong>Strong fit</strong> from {b.yes + STRONG_MARGIN}, <strong>Good fit</strong> from {b.yes}, <strong>Borderline</strong> from {b.maybe}, <strong>Reach</strong> below that.
               </li>
             ))}
           </ul>

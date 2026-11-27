@@ -1,11 +1,17 @@
-// Turns a GPA into a Yes / Maybe / No tag for each university. Deliberately simple and visible:
+// Turns a GPA into a fit level (Strong fit / Good fit / Borderline / Reach) for each university. Deliberately simple and visible:
 // Japanese master's admissions weigh research plans, supervisor contact, entrance exams and
 // English scores at least as much as grades, so this is a rough estimate of grade fit only.
 import type { University } from '../data/types';
 import { COUNTRIES } from '../data/countries';
 
 export type Scale = '10' | '4' | 'percent';
-export type Tag = 'Yes' | 'Maybe' | 'No';
+export type Tag = 'Strong' | 'Good' | 'Borderline' | 'Reach';
+
+/** What the reader sees for each level. */
+export const TAG_LABEL: Record<Tag, string> = { Strong: 'Strong fit', Good: 'Good fit', Borderline: 'Borderline', Reach: 'Reach' };
+
+/** How far above a tier's `yes` grade (on the 10-point scale) counts as a strong fit rather than a good one. */
+export const STRONG_MARGIN = 1;
 
 export const SCALES: { id: Scale; label: string; max: number; step: number }[] = [
   { id: '10', label: 'CGPA out of 10', max: 10, step: 0.01 },
@@ -42,22 +48,25 @@ const fmt = (n: number) => n.toFixed(1).replace(/\.0$/, '');
 /** The tag for one university, with a one-line reason. */
 export function matchUniversity(uni: University, tenPoint: number): Match {
   const band = bandOf(uni);
+  if (tenPoint >= band.yes + STRONG_MARGIN) {
+    return { tag: 'Strong', reason: `Your grades (${fmt(tenPoint)}/10) are comfortably above the typical range for this tier (${fmt(band.yes)}+).` };
+  }
   if (tenPoint >= band.yes) {
-    return { tag: 'Yes', reason: `Your grades (${fmt(tenPoint)}/10) are at or above the typical range for this tier (${fmt(band.yes)}+).` };
+    return { tag: 'Good', reason: `Your grades (${fmt(tenPoint)}/10) are at or above the typical range for this tier (${fmt(band.yes)}+).` };
   }
   if (tenPoint >= band.maybe) {
     return {
-      tag: 'Maybe',
+      tag: 'Borderline',
       reason: `Your grades (${fmt(tenPoint)}/10) are borderline for this tier (${fmt(band.maybe)}–${fmt(band.yes)}). ${COUNTRIES[uni.country].borderlineHint}`,
     };
   }
   return {
-    tag: 'No',
-    reason: `Your grades (${fmt(tenPoint)}/10) are below the typical range for this tier (${fmt(band.maybe)}+). Not impossible, but you would need other strengths to stand out.`,
+    tag: 'Reach',
+    reason: `Your grades (${fmt(tenPoint)}/10) are below the typical range for this tier (${fmt(band.maybe)}+), so on grades alone this is a reach. Other strengths can still carry an application.`,
   };
 }
 
-const TAG_ORDER: Record<Tag, number> = { Yes: 0, Maybe: 1, No: 2 };
+const TAG_ORDER: Record<Tag, number> = { Strong: 0, Good: 1, Borderline: 2, Reach: 3 };
 
 /**
  * Ranks universities for a GPA: best fits first. Within a tag, the more selective

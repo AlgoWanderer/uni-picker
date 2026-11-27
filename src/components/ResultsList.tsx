@@ -11,7 +11,7 @@ export interface Row {
   departments?: string[];
 }
 
-const SUMMARY: Record<Tag, string> = { Yes: 'good fits', Maybe: 'worth a try', No: 'long shots' };
+const SUMMARY: Record<Tag, string> = { Strong: 'strong fits', Good: 'good fits', Borderline: 'borderline', Reach: 'reaches' };
 
 /** Every university that passes the filters, with its tag when a GPA was entered. */
 export default function ResultsList({ rows, onSelect, selectedId, query = '', starred, onToggleStar }: { rows: Row[]; onSelect: (u: University) => void; selectedId?: string; query?: string; starred: Set<string>; onToggleStar: (id: string) => void }) {
@@ -27,7 +27,7 @@ export default function ResultsList({ rows, onSelect, selectedId, query = '', st
         </h2>
         {hasGpa && (
           <p className="text-sm text-stone-600 dark:text-stone-400">
-            {(['Yes', 'Maybe', 'No'] as Tag[])
+            {(['Strong', 'Good', 'Borderline', 'Reach'] as Tag[])
               .filter((t) => counts[t])
               .map((t) => `${counts[t]} ${SUMMARY[t]}`)
               .join(' · ')}

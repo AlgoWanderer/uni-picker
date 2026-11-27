@@ -3,7 +3,7 @@ import { FX_DEFAULT } from '../data/costs';
 import { SCHOLARSHIPS } from '../data/scholarships';
 import { departmentName } from '../lib/courses';
 import { estimateCost, formatInr, type CostSettings } from '../lib/cost';
-import { bandOf, matchUniversity } from '../lib/match';
+import { bandOf, matchUniversity, TAG_LABEL } from '../lib/match';
 import { AUTHOR, COPYRIGHT_YEAR } from '../lib/brand';
 
 interface Props {
@@ -88,7 +88,7 @@ export default function PrintReport({ unis, tenPoint, cost, name, preview = fals
                 </td>
                 {tenPoint !== null && (
                   <td>
-                    <span className={`tag tag-${matchUniversity(u, tenPoint).tag.toLowerCase()}`}>{matchUniversity(u, tenPoint).tag}</span>
+                    <span className={`tag tag-${matchUniversity(u, tenPoint).tag.toLowerCase()}`}>{TAG_LABEL[matchUniversity(u, tenPoint).tag]}</span>
                   </td>
                 )}
               </tr>
@@ -116,7 +116,7 @@ export default function PrintReport({ unis, tenPoint, cost, name, preview = fals
                   {u.city} · {COUNTRIES[u.country].name} · {COUNTRIES[u.country].types.find((t) => t.id === u.type)?.label}
                 </p>
               </div>
-              {tenPoint !== null && <span className={`tag tag-${matchUniversity(u, tenPoint).tag.toLowerCase()}`}>{matchUniversity(u, tenPoint).tag}</span>}
+              {tenPoint !== null && <span className={`tag tag-${matchUniversity(u, tenPoint).tag.toLowerCase()}`}>{TAG_LABEL[matchUniversity(u, tenPoint).tag]}</span>}
             </div>
             <p className="blurb">{u.knownFor}</p>
             <dl className="kv">
@@ -195,7 +195,7 @@ export default function PrintReport({ unis, tenPoint, cost, name, preview = fals
 
       <h2>Please note</h2>
       <ul className="sch">
-        <li>The Yes / Maybe / No fit compares your grades with our own rough range for each university&apos;s selectivity. It is an estimate, not a prediction of admission.</li>
+        <li>The fit level (strong fit, good fit, borderline or reach) compares your grades with our own rough range for each university&apos;s selectivity. It is an estimate, not a prediction of admission.</li>
         <li>Fees, rankings and requirements change every year. Data was last checked in {DATA_CHECKED}. Confirm every figure with the university before you plan your budget.</li>
         <li>Costs are estimates built from published fees plus rough living-cost assumptions. They are not quotes.</li>
       </ul>

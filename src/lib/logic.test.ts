@@ -22,14 +22,16 @@ describe('GPA conversion', () => {
   });
 });
 
-describe('Yes / Maybe / No', () => {
+describe('fit levels', () => {
   it('tags by the selectivity band of each university', () => {
-    const tokyo = byId('tokyo'); // tier 1: yes 8.5, maybe 7.5
-    expect(matchUniversity(tokyo, 8.6).tag).toBe('Yes');
-    expect(matchUniversity(tokyo, 8.5).tag).toBe('Yes');
-    expect(matchUniversity(tokyo, 8.0).tag).toBe('Maybe');
-    expect(matchUniversity(tokyo, 7.4).tag).toBe('No');
-    expect(matchUniversity(byId('shibaura'), 7.4).tag).toBe('Yes'); // tier 4: yes 7.0
+    const tokyo = byId('tokyo'); // tier 1: yes 8.5, maybe 7.5, strong from 9.5
+    expect(matchUniversity(tokyo, 9.5).tag).toBe('Strong');
+    expect(matchUniversity(tokyo, 9.4).tag).toBe('Good');
+    expect(matchUniversity(tokyo, 8.5).tag).toBe('Good');
+    expect(matchUniversity(tokyo, 8.0).tag).toBe('Borderline');
+    expect(matchUniversity(tokyo, 7.4).tag).toBe('Reach');
+    expect(matchUniversity(byId('shibaura'), 7.4).tag).toBe('Good'); // tier 4: yes 7.0, strong from 8.0
+    expect(matchUniversity(byId('shibaura'), 8.0).tag).toBe('Strong');
   });
 
   it('gives a reason with every tag', () => {
@@ -37,13 +39,19 @@ describe('Yes / Maybe / No', () => {
   });
 
   it('lists good fits first, most selective first within each tag', () => {
-    const ranked = rankForGpa(JAPAN, 7.2); // gives all three tags
-    const tags = ranked.map((r) => r.match.tag);
-    expect(new Set(tags)).toEqual(new Set(['Yes', 'Maybe', 'No']));
-    expect(tags.indexOf('Maybe')).toBeGreaterThan(tags.lastIndexOf('Yes'));
-    expect(tags.indexOf('No')).toBeGreaterThan(tags.lastIndexOf('Maybe'));
-    const yes = ranked.filter((r) => r.match.tag === 'Yes').map((r) => r.uni.tier);
-    expect(yes).toEqual([...yes].sort());
+    const ORDER = ['Strong', 'Good', 'Borderline', 'Reach'];
+    // No single grade gives all four levels, so check two that between them show every one.
+    const seen = new Set<string>();
+    for (const gpa of [7.2, 8.1]) {
+      const ranked = rankForGpa(JAPAN, gpa);
+      const tags = ranked.map((r) => r.match.tag);
+      tags.forEach((t) => seen.add(t));
+      const positions = tags.map((t) => ORDER.indexOf(t));
+      expect(positions, `gpa ${gpa}`).toEqual([...positions].sort((x, y) => x - y));
+      const good = ranked.filter((r) => r.match.tag === 'Good').map((r) => r.uni.tier);
+      expect(good, `gpa ${gpa}`).toEqual([...good].sort());
+    }
+    expect(seen).toEqual(new Set(ORDER));
   });
 
   it('keeps bands ordered from most to least selective, in every country', () => {
@@ -54,10 +62,10 @@ describe('Yes / Maybe / No', () => {
   });
 
   it("uses each country's own bands", () => {
-    // 6.8/10: borderline at the top Irish universities but a clear No at the top Japanese ones.
-    expect(matchUniversity(byId('tcd'), 6.8).tag).toBe('Maybe');
-    expect(matchUniversity(byId('tokyo'), 6.8).tag).toBe('No');
-    expect(matchUniversity(byId('mtu'), 6.8).tag).toBe('Yes');
+    // 6.8/10: borderline at the top Irish universities but a reach at the top Japanese ones.
+    expect(matchUniversity(byId('tcd'), 6.8).tag).toBe('Borderline');
+    expect(matchUniversity(byId('tokyo'), 6.8).tag).toBe('Reach');
+    expect(matchUniversity(byId('mtu'), 6.8).tag).toBe('Good'); // tier 4: yes 6.0, strong from 7.0
   });
 });
 

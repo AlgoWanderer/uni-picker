@@ -84,7 +84,7 @@ body {
 .report .sch li { margin-bottom: 4pt; }
 .report .tag {
   display: inline-block;
-  min-width: 34pt;
+  min-width: 46pt;
   text-align: center;
   font-size: 7.5pt;
   font-weight: 700;
@@ -94,9 +94,10 @@ body {
   border-radius: 99pt;
   border: 0.5pt solid #bbb;
 }
-.report .tag-yes { background: #dcf3e4; color: #14532d; border-color: #86c9a0; }
-.report .tag-maybe { background: #fdf0c8; color: #78350f; border-color: #e6c36a; }
-.report .tag-no { background: #ececec; color: #444; border-color: #c4c4c4; }
+.report .tag-strong { background: #c3ebd1; color: #0f3f22; border-color: #5fb381; }
+.report .tag-good { background: #dcf3e4; color: #14532d; border-color: #86c9a0; }
+.report .tag-borderline { background: #fdf0c8; color: #78350f; border-color: #e6c36a; }
+.report .tag-reach { background: #ececec; color: #444; border-color: #c4c4c4; }
 .report-footer {
   display: flex;
   justify-content: space-between;

@@ -1,6 +1,6 @@
 # Uni Picker
 
-Compare universities abroad for an engineering master's: fees with their sources, QS 2027 rankings, courses, and a rough **Yes / Maybe / No** fit for your grades. Pick a country at the top: **Japan** and **Ireland** so far.
+Compare universities abroad for an engineering master's: fees with their sources, QS 2027 rankings, courses, and a rough fit level (**Strong fit / Good fit / Borderline / Reach**) for your grades. Pick a country at the top: **Japan** and **Ireland** so far.
 
 - **Search** by university name or nickname ("Todai", "UCD"), by course ("aerospace", "computer science"), by a word in a department or programme name ("robotics", "energy"), or a mix ("tokyo aerospace", "dublin civil"). Each result shows which departments matched.
 - **Filter** by course, region or province, university type, first-year budget and (Japan) English-taught options.

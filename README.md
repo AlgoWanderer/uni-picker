@@ -6,6 +6,7 @@ Compare universities abroad for an engineering master's: fees with their sources
 - **Filter** by course, region or province, university type, first-year budget and (Japan) English-taught options.
 - **Enter your grades** as a 10-point CGPA, a 4-point GPA or a percentage.
 - **Every fee and ranking links to its source**, with the month it was checked. Figures the sources don't show say "Not found" instead of a guess.
+- **Computer science specializations** (software engineering, AI, data science, networks, cybersecurity, systems, graphics/HCI, theory, bioinformatics) read from each university's official pages, with the university's own names shown. Filter by one, or search words like "cybersecurity" or "machine learning".
 - **A FAQ per country** on how admissions actually work there.
 - **Shortlist and compare:** star universities, compare up to four side by side, and see an estimated total cost in rupees (tuition, living costs, flights and setup; every assumption is editable). Saved in your browser only.
 - **Share or print:** copy a link to your list, or print / save as PDF a clean A4 report with fees, rankings, costs, sources and copyright on every page. Open `?report=1&list=...` to see the report on screen.

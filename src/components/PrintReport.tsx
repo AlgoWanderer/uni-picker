@@ -2,6 +2,7 @@ import { COUNTRIES, DATA_CHECKED, formatMoney, type University } from '../data';
 import { FX_DEFAULT } from '../data/costs';
 import { SCHOLARSHIPS } from '../data/scholarships';
 import { departmentName } from '../lib/courses';
+import { specsOf } from '../lib/specs';
 import { estimateCost, formatInr, type CostSettings } from '../lib/cost';
 import { bandOf, matchUniversity, TAG_LABEL } from '../lib/match';
 import { AUTHOR, COPYRIGHT_YEAR } from '../lib/brand';
@@ -154,6 +155,15 @@ export default function PrintReport({ unis, tenPoint, cost, name, preview = fals
                 {u.courses.join(' · ')}
                 {u.coursesApproximate && <span className="muted"> (approximate)</span>}
               </dd>
+              {specsOf(u).length > 0 && (
+                <>
+                  <dt>CS specializations</dt>
+                  <dd>
+                    {specsOf(u).join(' · ')}
+                    {u.specializations?.coverage === 'partial' && <span className="muted"> (partial)</span>}
+                  </dd>
+                </>
+              )}
               {programmes.length > 0 && (
                 <>
                   <dt>{COUNTRIES[u.country].departmentsLabel}</dt>

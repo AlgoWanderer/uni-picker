@@ -218,6 +218,10 @@ function siteFaq(country: Country): Item[] {
         : "Irish universities have named programmes rather than departments. We list the engineering and computing master's we could read on each university's fee schedule or course pages, linked on the card, so a list may be partial. The course categories (Aerospace, Computer Science…) are worked out from those programme names. Where we couldn't read a list, the card says the courses are approximate.",
     },
     {
+      q: 'How are the computer science specializations worked out?',
+      a: "Computer science is too broad on its own, so for each university we read its official pages for research fields, laboratory themes, courses, majors or programmes in computing and mapped each name to one of nine categories (software engineering, AI and machine learning, data science, networks and distributed systems, cybersecurity, systems and architecture, graphics/vision/HCI, theory and algorithms, bioinformatics and health informatics). The card shows the university's own names under each category, so you can judge the match yourself. Detail varies: some universities list laboratories, others only department names (marked partial), and a few pages could not be read at all. When you filter by a specialization, universities with no readable data are left out and the page says how many.",
+    },
+    {
       q: 'How does the search work?',
       a: isJapan
         ? 'Type a university name or nickname ("Todai", "Tokyo Tech"), a course ("aerospace", "computer science", "civil"), a word from a department name ("robotics", "nuclear", "naval"), or a mix like "tokyo aerospace". Every word has to match, and each result shows which departments matched.'

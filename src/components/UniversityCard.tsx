@@ -1,4 +1,5 @@
-import { GAPS, COUNTRIES, formatMoney, type University } from '../data';
+import { GAPS, CS_GAPS, COUNTRIES, formatMoney, type University } from '../data';
+import { itemsForSpec, specsOf } from '../lib/specs';
 import { departmentName } from '../lib/courses';
 import { bandOf, type Match } from '../lib/match';
 import Logo from './Logo';
@@ -115,6 +116,36 @@ export default function UniversityCard({ uni, match, starred, onToggleStar, onCl
           </div>
         ) : (
           <p className="text-sm text-stone-600 dark:text-stone-400">{GAPS[uni.id] ?? 'No current department list was found. Check the university site.'}</p>
+        )}
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">Computer science specializations</h3>
+        {uni.specializations ? (
+          <div className="space-y-2">
+            <p className="text-xs text-stone-500">
+              {uni.specializations.coverage === 'detailed' ? 'Research fields or programmes read from the official pages.' : 'Partial: only department-level names or a few items could be read.'} Tap one to see the names the university uses.
+            </p>
+            <div className="divide-y divide-stone-100 rounded-md border border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+              {specsOf(uni).map((spec) => (
+                <details key={spec} className="px-3 py-2">
+                  <summary className="cursor-pointer text-sm font-medium">
+                    {spec} <span className="font-normal text-stone-400">({itemsForSpec(uni, spec).length})</span>
+                  </summary>
+                  <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm text-stone-600 dark:text-stone-400">
+                    {itemsForSpec(uni, spec).map((n) => (
+                      <li key={n}>{n}</li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </div>
+            {uni.specializations.note && <p className="text-xs text-stone-500">{uni.specializations.note}</p>}
+            <p className="text-xs text-stone-500">The nine categories are our grouping of the university&apos;s own names. English text in brackets after a Japanese name is our translation.</p>
+            <SourceLink {...uni.specializations.source} />
+          </div>
+        ) : (
+          <p className="text-sm text-stone-600 dark:text-stone-400">{CS_GAPS[uni.id] ?? 'Not researched yet.'}</p>
         )}
       </section>
 

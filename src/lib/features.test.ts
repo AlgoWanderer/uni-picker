@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { UNIVERSITIES } from '../data';
+import { UNIVERSITIES, CS_GAPS, CS_SPECS } from '../data';
+import { SPECIALIZATIONS } from '../data/specializations';
+import { applyFilters, NO_FILTERS } from './filter';
+import { hasSpecData, itemsForSpec, specsOf } from './specs';
+import { parseQuery, search } from './search';
 import { SCHOLARSHIPS } from '../data/scholarships';
 import { CHECKLIST, PHASES } from '../data/checklist';
 import { DEFAULT_COST_SETTINGS, defaultLiving, estimateCost, formatInr } from './cost';
@@ -91,5 +95,68 @@ describe('scholarships and checklist data', () => {
       }
       for (const phase of PHASES[country]) expect(steps.some((s) => s.phase === phase), `${country}: ${phase}`).toBe(true);
     }
+  });
+});
+
+describe('computer science specializations', () => {
+  const UNI_IDS = new Set(UNIVERSITIES.map((u) => u.id));
+
+  it('has a sourced list or a stated reason for every university', () => {
+    for (const u of UNIVERSITIES) {
+      if (!u.specializations) {
+        expect(CS_GAPS[u.id], `${u.id} has no specializations and no reason`).toBeTruthy();
+        continue;
+      }
+      expect(u.specializations.source.url, u.id).toMatch(/^https:\/\//);
+      expect(u.specializations.source.checked, u.id).toMatch(/^\d{4}-\d{2}$/);
+      expect(u.specializations.items.length, u.id).toBeGreaterThan(0);
+      for (const item of u.specializations.items) {
+        expect(item.name.length, u.id).toBeGreaterThan(3);
+        expect(item.specs.length, `${u.id}: ${item.name}`).toBeGreaterThan(0);
+        for (const s of item.specs) expect(CS_SPECS, `${u.id}: ${item.name}`).toContain(s);
+      }
+    }
+  });
+
+  it('only describes universities that exist, and never both a list and a gap', () => {
+    for (const id of Object.keys(SPECIALIZATIONS)) expect(UNI_IDS.has(id), id).toBe(true);
+    for (const id of Object.keys(CS_GAPS)) {
+      expect(UNI_IDS.has(id), id).toBe(true);
+      expect(SPECIALIZATIONS[id], id).toBeUndefined();
+    }
+  });
+
+  it('lists the six fields of the University of Aizu master\'s', () => {
+    const aizu = byId('aizu');
+    const names = aizu.specializations!.items.map((i) => i.name).join('|');
+    for (const f of ['Software Engineering', 'Computer Science', 'Computer Systems', 'Computer Network Systems', 'Applied Information Technologies', 'Project Management and IT Specialist']) expect(names).toContain(f);
+    expect(specsOf(aizu)).toEqual(expect.arrayContaining(['Software Engineering', 'Networks & Distributed Systems', 'Systems & Architecture', 'Theory & Algorithms']));
+  });
+
+  it('puts specializations in the site\'s order and finds what each university offers', () => {
+    const order = (u: (typeof UNIVERSITIES)[number]) => specsOf(u).map((s) => CS_SPECS.indexOf(s));
+    for (const u of UNIVERSITIES) expect(order(u), u.id).toEqual([...order(u)].sort((a, b) => a - b));
+    expect(itemsForSpec(byId('dcu'), 'Cybersecurity').join(' ')).toMatch(/Cybersecurity/);
+  });
+
+  it('filters by specialization, leaving out universities with no data', () => {
+    const sec = applyFilters(UNIVERSITIES, { ...NO_FILTERS, spec: 'Cybersecurity' });
+    expect(sec.length).toBeGreaterThan(15);
+    expect(sec.every((u) => specsOf(u).includes('Cybersecurity'))).toBe(true);
+    expect(sec.map((u) => u.id)).not.toContain('ucc');
+    expect(sec.map((u) => u.id)).toEqual(expect.arrayContaining(['ul', 'galway', 'aizu']));
+    expect(hasSpecData(byId('ucc'))).toBe(false);
+  });
+
+  it('understands specialization words in a search', () => {
+    expect(parseQuery('cybersecurity').specs).toEqual(['Cybersecurity']);
+    expect(parseQuery('machine learning ireland').specs).toEqual(['AI & Machine Learning']);
+    const hits = search(UNIVERSITIES, 'cybersecurity');
+    const ids = hits.map((h) => h.uni.id);
+    expect(ids).toEqual(expect.arrayContaining(['ul', 'tudublin', 'aizu']));
+    // A university we could read, with no cybersecurity item, is ruled out.
+    expect(ids).not.toContain('kanazawa');
+    // The hits say which names matched.
+    expect(hits.find((h) => h.uni.id === 'ul')!.departments.join(' ')).toMatch(/Cyber Security/);
   });
 });

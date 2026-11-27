@@ -1,5 +1,5 @@
 import type { SelectHTMLAttributes } from 'react';
-import { COURSES, type Country, type Course, type Region, type UniType } from '../data';
+import { COURSES, CS_SPECS, type Country, type Course, type CsSpec, type Region, type UniType } from '../data';
 import type { Filters } from '../lib/filter';
 
 const field = 'rounded-md border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-900';
@@ -36,6 +36,12 @@ export default function FilterBar({ filters, onChange, country }: { filters: Fil
         <option value="any">Any engineering course</option>
         {COURSES.map((c) => (
           <option key={c}>{c}</option>
+        ))}
+      </Select>
+      <Select id="spec" title="Computer science specialization" value={filters.spec} onChange={(e) => set({ spec: e.target.value as CsSpec | 'any' })}>
+        <option value="any">Any specialization</option>
+        {CS_SPECS.map((s) => (
+          <option key={s}>{s}</option>
         ))}
       </Select>
       <Select id="region" title={country.regionLabel} value={filters.regions[0] ?? ''} onChange={(e) => set({ regions: e.target.value ? [e.target.value as Region] : [] })}>

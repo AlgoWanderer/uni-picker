@@ -14,7 +14,7 @@ export interface Row {
 const SUMMARY: Record<Tag, string> = { Strong: 'strong fits', Good: 'good fits', Borderline: 'borderline', Reach: 'reaches' };
 
 /** Every university that passes the filters, with its tag when a GPA was entered. */
-export default function ResultsList({ rows, onSelect, selectedId, query = '', starred, onToggleStar }: { rows: Row[]; onSelect: (u: University) => void; selectedId?: string; query?: string; starred: Set<string>; onToggleStar: (id: string) => void }) {
+export default function ResultsList({ rows, onSelect, selectedId, query = '', starred, onToggleStar, note }: { rows: Row[]; onSelect: (u: University) => void; selectedId?: string; query?: string; starred: Set<string>; onToggleStar: (id: string) => void; note?: string }) {
   const counts = rows.reduce<Record<string, number>>((acc, r) => (r.match ? { ...acc, [r.match.tag]: (acc[r.match.tag] ?? 0) + 1 } : acc), {});
   const hasGpa = rows.some((r) => r.match);
 
@@ -34,6 +34,7 @@ export default function ResultsList({ rows, onSelect, selectedId, query = '', st
           </p>
         )}
       </div>
+      {note && <p className="mb-3 text-xs text-stone-500">{note}</p>}
       {rows.length === 0 ? (
         <p className="rounded-md border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500 dark:border-stone-700">
           {query.trim() ? `No university matches “${query.trim()}” with these filters. Try another word or remove a filter.` : 'No university matches these filters. Try removing one.'}

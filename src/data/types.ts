@@ -35,6 +35,45 @@ export const COURSES: Course[] = [
   'Bio & Biomedical',
 ];
 
+/** The finer split of computer science. Each university's items are mapped to these by us. */
+export type CsSpec =
+  | 'Software Engineering'
+  | 'AI & Machine Learning'
+  | 'Data Science & Analytics'
+  | 'Networks & Distributed Systems'
+  | 'Cybersecurity'
+  | 'Systems & Architecture'
+  | 'Graphics, Vision & HCI'
+  | 'Theory & Algorithms'
+  | 'Bioinformatics & Health Informatics';
+
+export const CS_SPECS: CsSpec[] = [
+  'Software Engineering',
+  'AI & Machine Learning',
+  'Data Science & Analytics',
+  'Networks & Distributed Systems',
+  'Cybersecurity',
+  'Systems & Architecture',
+  'Graphics, Vision & HCI',
+  'Theory & Algorithms',
+  'Bioinformatics & Health Informatics',
+];
+
+/** One named thing a university offers (research field, lab theme, course, major or programme). */
+export interface SpecItem {
+  name: string;
+  specs: CsSpec[];
+}
+
+/** A university's computer-science specializations, as its official pages name them. */
+export interface Specializations {
+  items: SpecItem[];
+  /** detailed = research fields or programmes were listed; partial = department-level names or a few items. */
+  coverage: 'detailed' | 'partial';
+  source: Source;
+  note?: string;
+}
+
 /**
  * How hard admission usually is, 1 (hardest) to 4. Our own estimate from rankings and
  * reputation; universities do not publish this. Drives the GPA bands in src/lib/match.ts.
@@ -89,6 +128,8 @@ export interface UniversityData {
    */
   courses: Course[];
   departments?: Departments | null;
+  /** Computer-science specializations read from the official pages; null when none could be read. */
+  specializations?: Specializations | null;
   coursesApproximate?: boolean;
   /** Whether some engineering master's programmes can be completed in English; null = not confirmed. */
   englishPrograms: boolean | null;

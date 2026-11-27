@@ -4,6 +4,7 @@ import { applyFilters, NO_FILTERS, type Filters } from './lib/filter';
 import { matchUniversity, rankForGpa, toTenPoint, type Scale } from './lib/match';
 import { search } from './lib/search';
 import { departmentsForCourse } from './lib/courses';
+import { hasSpecData, itemsForSpec } from './lib/specs';
 import { parseList, shareUrl, useSaved } from './lib/store';
 import SearchBox from './components/SearchBox';
 import GpaInput from './components/GpaInput';
@@ -54,8 +55,10 @@ export default function App() {
   const reportMode = new URLSearchParams(window.location.search).get('report') === '1';
 
   const tenPoint = gpa.trim() === '' ? null : toTenPoint(Number(gpa), scale);
-  const rows = useMemo(() => {
+  const { rows, hiddenNoSpec } = useMemo(() => {
     const visible = new Set(applyFilters(universities, filters));
+    // With a specialization chosen, universities whose specializations we could not read are left out; say how many.
+    const hiddenNoSpec = filters.spec === 'any' ? 0 : applyFilters(universities, { ...filters, spec: 'any' }).filter((u) => !hasSpecData(u)).length;
     // Departments to show on each row: what the search matched, else those in the chosen course.
     const matched = new Map<string, string[]>();
     let list: University[];
@@ -68,12 +71,14 @@ export default function App() {
     }
     const departmentsOf = (u: University) => {
       const fromSearch = matched.get(u.id) ?? [];
-      return fromSearch.length > 0 || filters.course === 'any' ? fromSearch : departmentsForCourse(u.departments, filters.course);
+      if (fromSearch.length > 0) return fromSearch;
+      if (filters.spec !== 'any') return itemsForSpec(u, filters.spec);
+      return filters.course === 'any' ? [] : departmentsForCourse(u.departments, filters.course);
     };
     // A search keeps its own order (best match first) unless grades are entered.
     const ordered: Row[] =
       tenPoint !== null ? rankForGpa(list, tenPoint) : query.trim() ? list.map((uni) => ({ uni, match: null })) : defaultOrder(list);
-    return ordered.map((r) => ({ ...r, departments: departmentsOf(r.uni) }));
+    return { rows: ordered.map((r) => ({ ...r, departments: departmentsOf(r.uni) })), hiddenNoSpec };
   }, [universities, filters, tenPoint, query]);
 
   const switchCountry = (id: CountryId) => {
@@ -230,7 +235,15 @@ export default function App() {
                 )}
               </div>
 
-              <ResultsList rows={rows} onSelect={select} selectedId={selected?.id} query={query} starred={starred} onToggleStar={toggleShortlist} />
+              <ResultsList
+                rows={rows}
+                onSelect={select}
+                selectedId={selected?.id}
+                query={query}
+                starred={starred}
+                onToggleStar={toggleShortlist}
+                note={hiddenNoSpec > 0 ? `${hiddenNoSpec} ${hiddenNoSpec === 1 ? 'university has' : 'universities have'} no specialization data we could read, so ${hiddenNoSpec === 1 ? 'it is' : 'they are'} not shown here.` : undefined}
+              />
 
               <Faq country={country} />
             </>

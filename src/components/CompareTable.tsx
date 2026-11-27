@@ -2,6 +2,7 @@ import { COUNTRIES, formatMoney, type University } from '../data';
 import { SCHOLARSHIPS } from '../data/scholarships';
 import { bandOf, matchUniversity } from '../lib/match';
 import { estimateCost, formatInr, type CostSettings } from '../lib/cost';
+import { specsOf } from '../lib/specs';
 import Logo from './Logo';
 import TagChip from './TagChip';
 
@@ -62,6 +63,21 @@ export default function CompareTable({ unis, tenPoint, cost }: { unis: Universit
           ))}
         </ul>
       ),
+    },
+    {
+      label: 'CS specializations',
+      cell: (u) =>
+        specsOf(u).length === 0 ? (
+          <span className="text-stone-400">Not found</span>
+        ) : (
+          <ul className="flex flex-wrap gap-1">
+            {specsOf(u).map((s) => (
+              <li key={s} className="rounded bg-stone-100 px-1.5 py-0.5 text-xs dark:bg-stone-800">
+                {s}
+              </li>
+            ))}
+          </ul>
+        ),
     },
     {
       label: 'Published entry requirement',

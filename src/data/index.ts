@@ -7,6 +7,7 @@ import { DEPARTMENTS_A } from './departments-a';
 import { DEPARTMENTS_B, DEPARTMENT_GAPS } from './departments-b';
 import { IRELAND } from './ireland';
 import { IRELAND_DEPARTMENTS, IRELAND_GAPS } from './ireland-departments';
+import { SPECIALIZATIONS, CS_GAPS } from './specializations';
 import { coursesFromDepartments } from '../lib/courses';
 
 export * from './types';
@@ -19,7 +20,7 @@ const DEPARTMENTS = { ...DEPARTMENTS_A, ...DEPARTMENTS_B, ...IRELAND_DEPARTMENTS
  * departments; only universities without a department list keep the hand-made approximation.
  */
 const attach = (country: CountryId) => (data: UniversityData): University => {
-  const u = { ...data, country };
+  const u = { ...data, country, specializations: SPECIALIZATIONS[data.id] ?? null };
   const departments = DEPARTMENTS[u.id] ?? null;
   if (!departments) return { ...u, departments: null, coursesApproximate: true };
   return { ...u, departments, courses: coursesFromDepartments(departments), coursesApproximate: false };
@@ -34,6 +35,7 @@ export const UNIVERSITIES: University[] = [
 export const universitiesIn = (country: CountryId) => UNIVERSITIES.filter((u) => u.country === country);
 
 export const GAPS: Record<string, string> = { ...DEPARTMENT_GAPS, ...IRELAND_GAPS };
+export { CS_GAPS };
 export { DEPARTMENT_GAPS };
 
 /** When the data as a whole was last checked. */

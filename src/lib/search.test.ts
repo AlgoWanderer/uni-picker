@@ -40,9 +40,9 @@ describe('department → course categories', () => {
 
 describe('search', () => {
   it('reads course words and phrases out of a query', () => {
-    expect(parseQuery('computer science')).toEqual({ courses: ['Computer Science'], words: [] });
-    expect(parseQuery('tokyo aerospace engineering')).toEqual({ courses: ['Aerospace'], words: ['tokyo'] });
-    expect(parseQuery('CS master in Japan')).toEqual({ courses: ['Computer Science'], words: [] });
+    expect(parseQuery('computer science')).toMatchObject({ courses: ['Computer Science'], words: [] });
+    expect(parseQuery('tokyo aerospace engineering')).toMatchObject({ courses: ['Aerospace'], words: ['tokyo'] });
+    expect(parseQuery('CS master in Japan')).toMatchObject({ courses: ['Computer Science'], words: [] });
   });
 
   it('finds only universities with a department in the course, and says which', () => {

@@ -1,6 +1,6 @@
 // Search by university name, by course ("aerospace", "computer science", "cs") or by a word in a
 // department name ("robotics", "nuclear"), or a mix ("tokyo aerospace"). Every word must match.
-import type { Course, University } from '../data/types';
+import type { Course, CsSpec, University } from '../data/types';
 import { departmentCourses, departmentName } from './courses';
 
 export interface SearchHit {
@@ -40,6 +40,18 @@ const COURSE_PHRASES: [RegExp, Course][] = [
   [/\b(?:aerospace engineering|aeronautical engineering)\b/g, 'Aerospace'],
   [/\b(?:biomedical engineering)\b/g, 'Bio & Biomedical'],
 ];
+// Words that mean a computer-science specialization. A match also means the Computer Science course.
+const SPEC_PHRASES: [RegExp, CsSpec][] = [
+  [/\b(?:software engineering|software development|devops)\b/g, 'Software Engineering'],
+  [/\b(?:artificial intelligence|machine learning|deep learning|natural language processing|nlp|ai)\b/g, 'AI & Machine Learning'],
+  [/\b(?:data science|data analytics|big data|data mining|analytics)\b/g, 'Data Science & Analytics'],
+  [/\b(?:cyber ?security|information security|cryptography|security)\b/g, 'Cybersecurity'],
+  [/\b(?:computer networks?|networking|networks?|distributed systems?|cloud computing|cloud|iot|internet of things)\b/g, 'Networks & Distributed Systems'],
+  [/\b(?:computer architecture|operating systems?|embedded systems?|embedded|hpc|high performance computing|parallel computing)\b/g, 'Systems & Architecture'],
+  [/\b(?:computer vision|computer graphics|graphics|hci|human computer interaction|virtual reality|vr|image processing|multimedia)\b/g, 'Graphics, Vision & HCI'],
+  [/\b(?:algorithms?|theory of computation|theoretical computer science|discrete mathematics)\b/g, 'Theory & Algorithms'],
+  [/\b(?:bioinformatics|health informatics|medical informatics|computational biology)\b/g, 'Bioinformatics & Health Informatics'],
+];
 const COURSE_WORDS: Record<string, Course> = {};
 const words = (course: Course, list: string) => list.split(' ').forEach((w) => (COURSE_WORDS[w] = course));
 words('Computer Science', 'cs cse computer computing software ai ml it informatics information data');
@@ -54,10 +66,18 @@ words('Bio & Biomedical', 'bio biomedical biotech biotechnology bioengineering b
 // Words that add nothing ("engineering" alone would match every university).
 const STOP = new Set(['engineering', 'eng', 'science', 'sciences', 'of', 'and', 'in', 'the', 'for', 'master', 'masters', 'msc', 'mtech', 'university', 'univ', 'uni', 'department', 'dept', 'program', 'programme', 'course', 'courses', 'japan', 'japanese']);
 
-/** Splits a query into course categories and the remaining words. */
-export function parseQuery(query: string): { courses: Course[]; words: string[] } {
+/** Splits a query into course categories, computer-science specializations and the remaining words. */
+export function parseQuery(query: string): { courses: Course[]; specs: CsSpec[]; words: string[] } {
   let text = query.toLowerCase();
   const courses: Course[] = [];
+  const specs: CsSpec[] = [];
+  for (const [re, spec] of SPEC_PHRASES) {
+    if (re.test(text)) {
+      specs.push(spec);
+      courses.push('Computer Science');
+    }
+    text = text.replace(re, ' ');
+  }
   for (const [re, course] of COURSE_PHRASES) {
     if (re.test(text)) courses.push(course);
     text = text.replace(re, ' ');
@@ -68,7 +88,7 @@ export function parseQuery(query: string): { courses: Course[]; words: string[] 
     if (COURSE_WORDS[w]) courses.push(COURSE_WORDS[w]);
     else rest.push(w);
   }
-  return { courses: [...new Set(courses)], words: rest };
+  return { courses: [...new Set(courses)], specs: [...new Set(specs)], words: rest };
 }
 
 const allDepartments = (u: University) => (u.departments?.schools ?? []).flatMap((s) => s.departments);
@@ -76,12 +96,19 @@ const allDepartments = (u: University) => (u.departments?.schools ?? []).flatMap
 const identity = (u: University) => [u.name, u.localName ?? '', ...u.aliases, ...u.city.split(','), u.area].map(normalize).filter(Boolean);
 
 /** Matches a university against a parsed query; null when any part fails. */
-function matchParts(u: University, courses: Course[], wordList: string[]): Omit<SearchHit, 'uni'> | null {
+function matchParts(u: University, courses: Course[], wordList: string[], specs: CsSpec[]): Omit<SearchHit, 'uni'> | null {
   const matched = new Set<string>();
   let byName = false;
   for (const course of courses) {
     if (!u.courses.includes(course)) return null;
     for (const d of allDepartments(u)) if (departmentCourses(d).includes(course)) matched.add(departmentName(d));
+  }
+  for (const spec of specs) {
+    // A university with no specialization data keeps its course match: it is not ruled out.
+    if (!u.specializations) continue;
+    const hits = u.specializations.items.filter((it) => it.specs.includes(spec));
+    if (hits.length === 0) return null;
+    hits.forEach((h) => matched.add(h.name));
   }
   for (const w of wordList) {
     if (identity(u).some((part) => part.includes(normalize(w)))) {
@@ -114,13 +141,13 @@ export function search(unis: University[], query: string): SearchHit[] {
   const q = normalize(query);
   if (!q) return unis.map((uni) => ({ uni, score: 0, departments: [] }));
   const parsed = parseQuery(query);
-  const hits = runSearch(unis, q, parsed.courses, parsed.words);
+  const hits = runSearch(unis, q, parsed.courses, parsed.words, parsed.specs);
   if (hits.length > 0 || !parsed.words.some((w) => FALLBACK[w])) return hits;
   const courses = [...new Set([...parsed.courses, ...parsed.words.filter((w) => FALLBACK[w]).map((w) => FALLBACK[w])])];
-  return runSearch(unis, q, courses, parsed.words.filter((w) => !FALLBACK[w]));
+  return runSearch(unis, q, courses, parsed.words.filter((w) => !FALLBACK[w]), parsed.specs);
 }
 
-function runSearch(unis: University[], q: string, courses: Course[], wordList: string[]): SearchHit[] {
+function runSearch(unis: University[], q: string, courses: Course[], wordList: string[], specs: CsSpec[]): SearchHit[] {
   const hits: SearchHit[] = [];
   for (const uni of unis) {
     const byName = nameScore(uni, q);
@@ -129,7 +156,7 @@ function runSearch(unis: University[], q: string, courses: Course[], wordList: s
       continue;
     }
     if (courses.length === 0 && wordList.length === 0) continue;
-    const parts = matchParts(uni, courses, wordList);
+    const parts = matchParts(uni, courses, wordList, specs);
     if (parts) hits.push({ uni, ...parts });
   }
   return hits.sort((a, b) => a.score - b.score || b.departments.length - a.departments.length || a.uni.tier - b.uni.tier || a.uni.name.localeCompare(b.uni.name));

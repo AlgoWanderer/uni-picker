@@ -1,4 +1,4 @@
-import type { CountryId, University, UniversityData } from './types';
+import { COURSES, type Course, type CountryId, type University, type UniversityData } from './types';
 import { NATIONAL } from './national';
 import { OTHERS } from './others';
 import { NATIONAL_2 } from './national2';
@@ -21,9 +21,12 @@ const DEPARTMENTS = { ...DEPARTMENTS_A, ...DEPARTMENTS_B, ...IRELAND_DEPARTMENTS
  */
 const attach = (country: CountryId) => (data: UniversityData): University => {
   const u = { ...data, country, specializations: SPECIALIZATIONS[data.id] ?? null };
+  // A university with computing specializations offers Computer Science, even when its department
+  // list is short (the Irish technological universities name programmes, not departments).
+  const withCs = (courses: Course[]) => (u.specializations && !courses.includes('Computer Science') ? COURSES.filter((c) => c === 'Computer Science' || courses.includes(c)) : courses);
   const departments = DEPARTMENTS[u.id] ?? null;
-  if (!departments) return { ...u, departments: null, coursesApproximate: true };
-  return { ...u, departments, courses: coursesFromDepartments(departments), coursesApproximate: false };
+  if (!departments) return { ...u, departments: null, courses: withCs(u.courses), coursesApproximate: true };
+  return { ...u, departments, courses: withCs(coursesFromDepartments(departments)), coursesApproximate: false };
 };
 
 /** Every university, grouped by country; within a country, in the order used when nothing else decides. */

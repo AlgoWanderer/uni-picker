@@ -126,6 +126,11 @@ describe('computer science specializations', () => {
     }
   });
 
+  it('counts a university with computing specializations as offering Computer Science', () => {
+    for (const u of UNIVERSITIES) if (specsOf(u).length > 0) expect(u.courses, u.id).toContain('Computer Science');
+    expect(applyFilters(UNIVERSITIES, { ...NO_FILTERS, course: 'Computer Science' }).map((u) => u.id)).toEqual(expect.arrayContaining(['kindai', 'atu', 'setu']));
+  });
+
   it('lists the six fields of the University of Aizu master\'s', () => {
     const aizu = byId('aizu');
     const names = aizu.specializations!.items.map((i) => i.name).join('|');

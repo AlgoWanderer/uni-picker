@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
-import { BANDS } from '../lib/match';
-import { DATA_CHECKED } from '../data';
+import { DATA_CHECKED, type Country } from '../data';
 
 type Item = { q: string; a: ReactNode };
 
-const ADMISSIONS_FAQ: Item[] = [
+const JAPAN_ADMISSIONS_FAQ: Item[] = [
   {
     q: "How is a Japanese master's degree structured?",
     a: (
@@ -102,60 +101,133 @@ const ADMISSIONS_FAQ: Item[] = [
   },
 ];
 
-const SITE_FAQ: Item[] = [
+const IRELAND_ADMISSIONS_FAQ: Item[] = [
   {
-    q: 'Is "Yes" a guarantee I will get in?',
-    a: "No. The tags only compare your grades with a rough range for each university's selectivity. They are an estimate, not a prediction of admission.",
-  },
-  {
-    q: "Why can't grades alone decide it in Japan?",
-    a: "Japanese master's admissions are largely project- and research-based. Most programmes look at your research plan, whether a professor agrees to supervise you, an entrance exam or interview, and English (TOEFL/IELTS) or Japanese (JLPT) scores. Grades are only one part, and many universities never publish a GPA cutoff.",
-  },
-  {
-    q: 'What should I do before applying?',
-    a: "Pick a lab whose research matches yours, read the professor's recent papers, and email them with a short research proposal. Many programmes expect this contact before you apply. Check the exact requirements in the programme's application guidelines (募集要項).",
-  },
-  {
-    q: 'How are the Yes / Maybe / No tags worked out?',
+    q: "How does a master's degree work in Ireland?",
     a: (
       <>
-        Your grades are converted to a 10-point scale (4-point × 2.5, percentage ÷ 10). Each university is put in one of four selectivity tiers, our own estimate from QS rankings and
-        reputation. Then:
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          {Object.entries(BANDS).map(([tier, b]) => (
-            <li key={tier}>
-              {b.label}: <strong>Yes</strong> from {b.yes}, <strong>Maybe</strong> from {b.maybe}, <strong>No</strong> below that.
-            </li>
-          ))}
-        </ul>
+        Most engineering master&apos;s here are <strong>taught</strong> programmes (MSc, MEng, ME, MEngSc), usually <strong>one year</strong> full-time, though some run for two. You take
+        modules and finish with a project or dissertation. Unlike Japan, you are not admitted to a professor&apos;s lab, and you normally do not need a supervisor to agree before you apply.
+        Research master&apos;s and PhDs are different: those do need a supervisor.
       </>
     ),
   },
   {
-    q: 'Where do the fees come from, and are they current?',
-    a: `From each university's official fee pages or PDFs, or, for national universities, the government standard that most of them charge. Every figure links to its source. The data was last checked in ${DATA_CHECKED}. Fees change most years and differ between graduate schools, so confirm with the university before you plan your budget.`,
+    q: 'When do I apply?',
+    a: 'Most programmes start in September (a few in January). Applications usually open the autumn before, and many programmes fill on a first-come basis, so applying early (the winter and spring before you start) is safer, especially for non-EU students who also need time for a visa. Some universities apply through the central Postgraduate Applications Centre (PAC) and others through their own portal. Always check the closing date of your programme.',
   },
   {
-    q: 'What do "first-year fees" include?',
-    a: 'Tuition plus any compulsory yearly fees (facilities, registration, insurance) for the first year, not counting the one-time entrance fee. Living costs, health insurance and exam fees are extra.',
+    q: 'What do universities look at?',
+    a: "Mainly your degree and grades, plus proof of English (commonly IELTS around 6.0 to 6.5 overall, or an accepted equivalent), a personal statement, a CV and one or two references. Some programmes want relevant modules or projects, and a few interview applicants. Check the entry page of the specific programme, because requirements are set programme by programme.",
   },
   {
-    q: 'Where are the reviews?',
-    a: "We don't copy student reviews from other sites. Each university has a short summary we wrote ourselves and a link to search for student opinions.",
+    q: 'What grades do I need?',
+    a: 'The usual benchmark is a second-class honours, grade 1 (a "2:1") or equivalent, which is roughly 60 to 65% or higher on many Indian scales. Technological universities are often more flexible and some accept a 2:2 (around 50 to 55%). Some programmes with many applicants, such as AI and data science, can ask for more. Universities convert foreign grades their own way, so use the published entry requirement shown on a university\'s card, or ask the admissions office.',
   },
   {
-    q: 'Where do the departments and courses come from?',
-    a: "Each university's master's departments in its engineering-related graduate schools come from its official pages, linked on the card. Names are the university's English names or our translations of the Japanese ones. The course categories (Aerospace, Computer Science…) are worked out from those department names, so a search for \"aerospace\" only shows universities that actually have an aerospace department. English-programme flags are less certain: confirm them on the university site.",
+    q: 'How much does it cost, and what about living costs?',
+    a: "Non-EU tuition for a full-time engineering master's ranges from about €13,000 at some technological universities to about €30,000 at the biggest universities, against a few thousand euro for EU students. Living costs are on top, and Dublin is the most expensive, with accommodation the hardest part to find. The immigration service also asks for proof you can support yourself, and private medical insurance is needed for most non-EU students. Check the current amounts on the Irish immigration and university pages.",
   },
   {
-    q: 'How does the search work?',
-    a: 'Type a university name or nickname ("Todai", "Tokyo Tech"), a course ("aerospace", "computer science", "civil"), a word from a department name ("robotics", "nuclear", "naval"), or a mix like "tokyo aerospace". Every word has to match, and each result shows which departments matched.',
+    q: 'What about the visa and working in Ireland?',
+    a: 'Students from India need a study visa, applied for after you have an offer and the university has confirmed your place (many ask for a deposit or fees first). On a student permission you can generally work part-time (up to about 20 hours a week in term, more in the holidays), and master\'s graduates can usually apply for a post-study stay-back period to look for work. Rules change, so confirm the details with the Irish immigration service before you rely on them.',
   },
   {
-    q: 'I found a mistake. What now?',
-    a: 'Use "Report a mistake" on the university’s card. Corrections with a link to an official source are added quickly.',
+    q: 'Are there scholarships?',
+    a: "Yes, but they are competitive. The Irish government runs the Government of Ireland International Education Scholarship for non-EU students, and several universities have their own awards, for example fee reductions for eligible engineering applicants (some are mentioned on the cards). Dates and amounts change each year, so check each university's scholarships page.",
+  },
+  {
+    q: 'What is the difference between a university and a technological university?',
+    a: 'Technological universities (TU Dublin, MTU, TUS, ATU, SETU) were formed from former institutes of technology. Their master\'s degrees sit at the same level as a university\'s, and they tend to be more applied and industry-focused, with lower fees and often more flexible entry grades. They rank lower in global tables (which is why many show no QS rank here), but that says little about the quality of a particular programme.',
+  },
+  {
+    q: 'Do I need to speak any other language?',
+    a: 'No. Teaching is in English, so the language requirement is an English test, not Irish. A university may waive the test if your degree was taught in English, but many still ask for a score, so check before you assume.',
+  },
+  {
+    q: 'What if I get rejected, or the programme is full?',
+    a: 'Apply to several programmes and universities at once, and apply early because places can fill. If you miss a round you can often take a January start or apply the following year. A conversion or related programme, or a technological university, can be a good fallback with lower grade and fee requirements.',
+  },
+  {
+    q: 'Can I trust all of this?',
+    a: "This section is a general guide to how things usually work. Rules, fees and dates differ by university and programme and change from year to year. Treat every statement as something to confirm on the university's own admissions page and with the Irish immigration service before you act on it.",
   },
 ];
+
+function siteFaq(country: Country): Item[] {
+  const isJapan = country.id === 'japan';
+  return [
+    {
+      q: 'Is "Yes" a guarantee I will get in?',
+      a: "No. The tags only compare your grades with a rough range for each university's selectivity. They are an estimate, not a prediction of admission.",
+    },
+    ...(isJapan
+      ? [
+          {
+            q: "Why can't grades alone decide it in Japan?",
+            a: "Japanese master's admissions are largely project- and research-based. Most programmes look at your research plan, whether a professor agrees to supervise you, an entrance exam or interview, and English (TOEFL/IELTS) or Japanese (JLPT) scores. Grades are only one part, and many universities never publish a GPA cutoff.",
+          },
+          {
+            q: 'What should I do before applying?',
+            a: "Pick a lab whose research matches yours, read the professor's recent papers, and email them with a short research proposal. Many programmes expect this contact before you apply. Check the exact requirements in the programme's application guidelines (募集要項).",
+          },
+        ]
+      : [
+          {
+            q: 'How reliable are the tags for Ireland?',
+            a: 'Better than for Japan, because Irish taught master\'s lean more on grades, but still rough. Each programme sets its own entry rules, popular programmes can ask for more, and your English score, background and personal statement matter too. Where a university publishes a minimum, we show it on its card.',
+          },
+        ]),
+    {
+      q: 'How are the Yes / Maybe / No tags worked out?',
+      a: (
+        <>
+          Your grades are converted to a 10-point scale (4-point × 2.5, percentage ÷ 10). Each university is put in one of four selectivity tiers, our own estimate from rankings and
+          reputation. Then:
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {Object.entries(country.bands).map(([tier, b]) => (
+              <li key={tier}>
+                {b.label}: <strong>Yes</strong> from {b.yes}, <strong>Maybe</strong> from {b.maybe}, <strong>No</strong> below that.
+              </li>
+            ))}
+          </ul>
+        </>
+      ),
+    },
+    {
+      q: 'Where do the fees come from, and are they current?',
+      a: isJapan
+        ? `From each university's official fee pages or PDFs, or, for national universities, the government standard that most of them charge. Every figure links to its source. The data was last checked in ${DATA_CHECKED}. Fees change most years and differ between graduate schools, so confirm with the university before you plan your budget.`
+        : `From each university's official fee page or fee schedule, for non-EU students on full-time taught programmes. Every figure links to its source, and where a page was labelled for a different academic year (some already show 2027/28), or we could only read an older list, the card says so. The data was last checked in ${DATA_CHECKED}. Fees differ by programme and change every year, so confirm the row for your course.`,
+    },
+    {
+      q: 'What do "first-year fees" include?',
+      a: isJapan
+        ? 'Tuition plus any compulsory yearly fees (facilities, registration, insurance) for the first year, not counting the one-time entrance fee. Living costs, health insurance and exam fees are extra.'
+        : 'Annual tuition plus any compulsory yearly levy the fee table includes (the card says which). The application fee, where we found one, is shown separately. Living costs, health insurance and visa costs are extra.',
+    },
+    {
+      q: 'Where are the reviews?',
+      a: "We don't copy student reviews from other sites. Each university has a short summary we wrote ourselves and a link to search for student opinions.",
+    },
+    {
+      q: isJapan ? 'Where do the departments and courses come from?' : 'Where do the programmes and courses come from?',
+      a: isJapan
+        ? "Each university's master's departments in its engineering-related graduate schools come from its official pages, linked on the card. Names are the university's English names or our translations of the Japanese ones. The course categories (Aerospace, Computer Science…) are worked out from those department names, so a search for \"aerospace\" only shows universities that actually have an aerospace department. English-programme flags are less certain: confirm them on the university site."
+        : "Irish universities have named programmes rather than departments. We list the engineering and computing master's we could read on each university's fee schedule or course pages, linked on the card, so a list may be partial. The course categories (Aerospace, Computer Science…) are worked out from those programme names. Where we couldn't read a list, the card says the courses are approximate.",
+    },
+    {
+      q: 'How does the search work?',
+      a: isJapan
+        ? 'Type a university name or nickname ("Todai", "Tokyo Tech"), a course ("aerospace", "computer science", "civil"), a word from a department name ("robotics", "nuclear", "naval"), or a mix like "tokyo aerospace". Every word has to match, and each result shows which departments matched.'
+        : 'Type a university name or nickname ("UCD", "Trinity"), a course ("aerospace", "computer science", "civil"), a word from a programme name ("robotics", "energy", "biomedical"), or a mix like "dublin civil". Every word has to match, and each result shows which programmes matched.',
+    },
+    {
+      q: 'I found a mistake. What now?',
+      a: 'Use "Report a mistake" on the university’s card. Corrections with a link to an official source are added quickly.',
+    },
+  ];
+}
 
 function Group({ title, items }: { title: string; items: Item[] }) {
   return (
@@ -178,14 +250,14 @@ function Group({ title, items }: { title: string; items: Item[] }) {
   );
 }
 
-export default function Faq() {
+export default function Faq({ country }: { country: Country }) {
   return (
     <section aria-labelledby="faq-title" className="space-y-5">
       <h2 id="faq-title" className="text-xl font-semibold">
         Frequently asked questions
       </h2>
-      <Group title="How Japanese master's admissions work" items={ADMISSIONS_FAQ} />
-      <Group title="About this site" items={SITE_FAQ} />
+      <Group title={`How ${country.name === 'Japan' ? 'Japanese' : 'Irish'} master's admissions work`} items={country.id === 'japan' ? JAPAN_ADMISSIONS_FAQ : IRELAND_ADMISSIONS_FAQ} />
+      <Group title="About this site" items={siteFaq(country)} />
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import type { Course, University } from './types';
+import type { Course, UniversityData } from './types';
 import { NATIONAL_STANDARD, STANDARD_NOTE, QS_ROUNDUP, QS_NAGOYA, QS_HIROSHIMA, QS_2027, official } from './sources';
 
 const ALL: Course[] = ['Computer Science', 'Electrical & Electronic', 'Mechanical', 'Civil & Architecture', 'Chemical', 'Materials', 'Aerospace', 'Bio & Biomedical'];
@@ -13,14 +13,14 @@ const standardFees = {
 };
 const qs = (rank: string, source = QS_ROUNDUP) => ({ rank, edition: QS_2027, source });
 
-export const NATIONAL: University[] = [
+export const NATIONAL: UniversityData[] = [
   {
     id: 'tokyo',
     name: 'The University of Tokyo',
-    nameJa: '東京大学',
+    localName: '東京大学',
     aliases: ['Todai', 'UTokyo', 'Tokyo University'],
     city: 'Bunkyo, Tokyo',
-    prefecture: 'Tokyo',
+    area: 'Tokyo',
     region: 'Kanto',
     type: 'national',
     website: 'https://www.u-tokyo.ac.jp/en/',
@@ -41,10 +41,10 @@ export const NATIONAL: University[] = [
   {
     id: 'kyoto',
     name: 'Kyoto University',
-    nameJa: '京都大学',
+    localName: '京都大学',
     aliases: ['Kyodai', 'KyotoU'],
     city: 'Kyoto',
-    prefecture: 'Kyoto',
+    area: 'Kyoto',
     region: 'Kansai',
     type: 'national',
     website: 'https://www.kyoto-u.ac.jp/en',
@@ -59,10 +59,10 @@ export const NATIONAL: University[] = [
   {
     id: 'osaka',
     name: 'Osaka University',
-    nameJa: '大阪大学',
+    localName: '大阪大学',
     aliases: ['Handai', 'OU'],
     city: 'Suita, Osaka',
-    prefecture: 'Osaka',
+    area: 'Osaka',
     region: 'Kansai',
     type: 'national',
     website: 'https://www.osaka-u.ac.jp/en',
@@ -77,10 +77,10 @@ export const NATIONAL: University[] = [
   {
     id: 'science-tokyo',
     name: 'Institute of Science Tokyo',
-    nameJa: '東京科学大学',
+    localName: '東京科学大学',
     aliases: ['Tokyo Tech', 'Tokyo Institute of Technology', 'Science Tokyo', 'TMDU'],
     city: 'Meguro, Tokyo',
-    prefecture: 'Tokyo',
+    area: 'Tokyo',
     region: 'Kanto',
     type: 'national',
     website: 'https://www.isct.ac.jp/en',
@@ -101,10 +101,10 @@ export const NATIONAL: University[] = [
   {
     id: 'tohoku',
     name: 'Tohoku University',
-    nameJa: '東北大学',
+    localName: '東北大学',
     aliases: ['Tohokudai'],
     city: 'Sendai, Miyagi',
-    prefecture: 'Miyagi',
+    area: 'Miyagi',
     region: 'Tohoku',
     type: 'national',
     website: 'https://www.tohoku.ac.jp/en/',
@@ -119,10 +119,10 @@ export const NATIONAL: University[] = [
   {
     id: 'nagoya',
     name: 'Nagoya University',
-    nameJa: '名古屋大学',
+    localName: '名古屋大学',
     aliases: ['Meidai', 'NU'],
     city: 'Nagoya, Aichi',
-    prefecture: 'Aichi',
+    area: 'Aichi',
     region: 'Chubu',
     type: 'national',
     website: 'https://en.nagoya-u.ac.jp/',
@@ -137,10 +137,10 @@ export const NATIONAL: University[] = [
   {
     id: 'kyushu',
     name: 'Kyushu University',
-    nameJa: '九州大学',
+    localName: '九州大学',
     aliases: ['Kyudai'],
     city: 'Fukuoka',
-    prefecture: 'Fukuoka',
+    area: 'Fukuoka',
     region: 'Kyushu',
     type: 'national',
     website: 'https://www.kyushu-u.ac.jp/en/',
@@ -155,10 +155,10 @@ export const NATIONAL: University[] = [
   {
     id: 'hokkaido',
     name: 'Hokkaido University',
-    nameJa: '北海道大学',
+    localName: '北海道大学',
     aliases: ['Hokudai'],
     city: 'Sapporo, Hokkaido',
-    prefecture: 'Hokkaido',
+    area: 'Hokkaido',
     region: 'Hokkaido',
     type: 'national',
     website: 'https://www.global.hokudai.ac.jp/',
@@ -173,10 +173,10 @@ export const NATIONAL: University[] = [
   {
     id: 'tsukuba',
     name: 'University of Tsukuba',
-    nameJa: '筑波大学',
+    localName: '筑波大学',
     aliases: ['Tsukuba'],
     city: 'Tsukuba, Ibaraki',
-    prefecture: 'Ibaraki',
+    area: 'Ibaraki',
     region: 'Kanto',
     type: 'national',
     website: 'https://www.tsukuba.ac.jp/en/',
@@ -191,10 +191,10 @@ export const NATIONAL: University[] = [
   {
     id: 'hiroshima',
     name: 'Hiroshima University',
-    nameJa: '広島大学',
+    localName: '広島大学',
     aliases: ['Hirodai'],
     city: 'Higashi-Hiroshima, Hiroshima',
-    prefecture: 'Hiroshima',
+    area: 'Hiroshima',
     region: 'Chugoku',
     type: 'national',
     website: 'https://www.hiroshima-u.ac.jp/en',
@@ -209,10 +209,10 @@ export const NATIONAL: University[] = [
   {
     id: 'kobe',
     name: 'Kobe University',
-    nameJa: '神戸大学',
+    localName: '神戸大学',
     aliases: ['Shindai'],
     city: 'Kobe, Hyogo',
-    prefecture: 'Hyogo',
+    area: 'Hyogo',
     region: 'Kansai',
     type: 'national',
     website: 'https://www.kobe-u.ac.jp/en/',
@@ -227,10 +227,10 @@ export const NATIONAL: University[] = [
   {
     id: 'ynu',
     name: 'Yokohama National University',
-    nameJa: '横浜国立大学',
+    localName: '横浜国立大学',
     aliases: ['YNU', 'Kokudai'],
     city: 'Yokohama, Kanagawa',
-    prefecture: 'Kanagawa',
+    area: 'Kanagawa',
     region: 'Kanto',
     type: 'national',
     website: 'https://www.ynu.ac.jp/english/',
@@ -245,10 +245,10 @@ export const NATIONAL: University[] = [
   {
     id: 'tuat',
     name: 'Tokyo University of Agriculture and Technology',
-    nameJa: '東京農工大学',
+    localName: '東京農工大学',
     aliases: ['TUAT', 'Noko'],
     city: 'Koganei, Tokyo',
-    prefecture: 'Tokyo',
+    area: 'Tokyo',
     region: 'Kanto',
     type: 'national',
     website: 'https://www.tuat.ac.jp/en/',
@@ -269,10 +269,10 @@ export const NATIONAL: University[] = [
   {
     id: 'naist',
     name: 'Nara Institute of Science and Technology',
-    nameJa: '奈良先端科学技術大学院大学',
+    localName: '奈良先端科学技術大学院大学',
     aliases: ['NAIST'],
     city: 'Ikoma, Nara',
-    prefecture: 'Nara',
+    area: 'Nara',
     region: 'Kansai',
     type: 'national',
     website: 'https://www.naist.jp/en/',
@@ -287,10 +287,10 @@ export const NATIONAL: University[] = [
   {
     id: 'jaist',
     name: 'Japan Advanced Institute of Science and Technology',
-    nameJa: '北陸先端科学技術大学院大学',
+    localName: '北陸先端科学技術大学院大学',
     aliases: ['JAIST'],
     city: 'Nomi, Ishikawa',
-    prefecture: 'Ishikawa',
+    area: 'Ishikawa',
     region: 'Chubu',
     type: 'national',
     website: 'https://www.jaist.ac.jp/english/',
@@ -305,10 +305,10 @@ export const NATIONAL: University[] = [
   {
     id: 'toyohashi',
     name: 'Toyohashi University of Technology',
-    nameJa: '豊橋技術科学大学',
+    localName: '豊橋技術科学大学',
     aliases: ['TUT', 'Gidai'],
     city: 'Toyohashi, Aichi',
-    prefecture: 'Aichi',
+    area: 'Aichi',
     region: 'Chubu',
     type: 'national',
     website: 'https://www.tut.ac.jp/english/',

@@ -1,7 +1,8 @@
 // Turns a GPA into a Yes / Maybe / No tag for each university. Deliberately simple and visible:
 // Japanese master's admissions weigh research plans, supervisor contact, entrance exams and
 // English scores at least as much as grades, so this is a rough estimate of grade fit only.
-import type { Tier, University } from '../data/types';
+import type { University } from '../data/types';
+import { COUNTRIES } from '../data/countries';
 
 export type Scale = '10' | '4' | 'percent';
 export type Tag = 'Yes' | 'Maybe' | 'No';
@@ -25,15 +26,11 @@ export function toTenPoint(value: number, scale: Scale): number | null {
 }
 
 /**
- * Typical grade ranges by selectivity tier, on the 10-point scale. Our own estimate:
- * at or above `yes` the grades look competitive; between `maybe` and `yes` they are borderline.
+ * Typical grade ranges by selectivity tier, on the 10-point scale, for each country (see
+ * src/data/countries.ts). Our own estimate: at or above `yes` the grades look competitive; between
+ * `maybe` and `yes` they are borderline.
  */
-export const BANDS: Record<Tier, { yes: number; maybe: number; label: string }> = {
-  1: { yes: 8.5, maybe: 7.5, label: 'Most selective' },
-  2: { yes: 8.0, maybe: 7.0, label: 'Very selective' },
-  3: { yes: 7.5, maybe: 6.5, label: 'Selective' },
-  4: { yes: 7.0, maybe: 6.0, label: 'Moderately selective' },
-};
+export const bandOf = (uni: University) => COUNTRIES[uni.country].bands[uni.tier];
 
 export interface Match {
   tag: Tag;
@@ -44,14 +41,14 @@ const fmt = (n: number) => n.toFixed(1).replace(/\.0$/, '');
 
 /** The tag for one university, with a one-line reason. */
 export function matchUniversity(uni: University, tenPoint: number): Match {
-  const band = BANDS[uni.tier];
+  const band = bandOf(uni);
   if (tenPoint >= band.yes) {
     return { tag: 'Yes', reason: `Your grades (${fmt(tenPoint)}/10) are at or above the typical range for this tier (${fmt(band.yes)}+).` };
   }
   if (tenPoint >= band.maybe) {
     return {
       tag: 'Maybe',
-      reason: `Your grades (${fmt(tenPoint)}/10) are borderline for this tier (${fmt(band.maybe)}–${fmt(band.yes)}). A strong research plan and a supervisor who wants you matter more here.`,
+      reason: `Your grades (${fmt(tenPoint)}/10) are borderline for this tier (${fmt(band.maybe)}–${fmt(band.yes)}). ${COUNTRIES[uni.country].borderlineHint}`,
     };
   }
   return {

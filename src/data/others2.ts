@@ -1,12 +1,12 @@
 // More public and private universities with engineering graduate schools, added November 2026.
-import type { Course, University } from './types';
+import type { Course, UniversityData } from './types';
 import { official } from './sources';
 
 const BROAD: Course[] = ['Computer Science', 'Electrical & Electronic', 'Mechanical', 'Civil & Architecture', 'Chemical', 'Materials', 'Bio & Biomedical'];
 
-export const OTHERS_2: University[] = [
+export const OTHERS_2: UniversityData[] = [
   {
-    id: 'aizu', name: 'University of Aizu', nameJa: '会津大学', aliases: ['UoA', 'Aizu'], city: 'Aizuwakamatsu, Fukushima', prefecture: 'Fukushima', region: 'Tohoku',
+    id: 'aizu', name: 'University of Aizu', localName: '会津大学', aliases: ['UoA', 'Aizu'], city: 'Aizuwakamatsu, Fukushima', area: 'Fukushima', region: 'Tohoku',
     type: 'public', website: 'https://u-aizu.ac.jp/en/', domain: 'u-aizu.ac.jp', qs: null, tier: 4,
     fees: {
       admission: 282000, firstYear: 520800, basis: "Computer Science and Engineering master's, 2026 fees (2027 application guide)",
@@ -17,7 +17,7 @@ export const OTHERS_2: University[] = [
     knownFor: "Japan's first university dedicated to computer science; graduate classes are taught mainly in English.",
   },
   {
-    id: 'kochi-tech', name: 'Kochi University of Technology', nameJa: '高知工科大学', aliases: ['KUT', 'Kochi Tech'], city: 'Kami, Kochi', prefecture: 'Kochi', region: 'Shikoku',
+    id: 'kochi-tech', name: 'Kochi University of Technology', localName: '高知工科大学', aliases: ['KUT', 'Kochi Tech'], city: 'Kami, Kochi', area: 'Kochi', region: 'Shikoku',
     type: 'public', website: 'https://www.kochi-tech.ac.jp/english/', domain: 'kochi-tech.ac.jp', qs: null, tier: 4,
     fees: {
       admission: 300000, firstYear: 535800, basis: "Graduate School of Engineering master's, 2027 entrants",
@@ -28,7 +28,7 @@ export const OTHERS_2: University[] = [
     knownFor: 'Public technology university in Kochi, Shikoku, with master’s courses from aerospace to informatics.',
   },
   {
-    id: 'meiji', name: 'Meiji University', nameJa: '明治大学', aliases: ['Meidai'], city: 'Kawasaki, Kanagawa (Ikuta campus)', prefecture: 'Kanagawa', region: 'Kanto',
+    id: 'meiji', name: 'Meiji University', localName: '明治大学', aliases: ['Meidai'], city: 'Kawasaki, Kanagawa (Ikuta campus)', area: 'Kanagawa', region: 'Kanto',
     type: 'private', website: 'https://www.meiji.ac.jp/cip/english/', domain: 'meiji.ac.jp', qs: null, tier: 3,
     fees: {
       admission: 200000, firstYear: 973000, basis: "Graduate School of Science and Technology, 2027 master's entrants",
@@ -39,7 +39,7 @@ export const OTHERS_2: University[] = [
     knownFor: 'Large private university; science and technology is on the Ikuta campus in Kawasaki.',
   },
   {
-    id: 'chuo', name: 'Chuo University', nameJa: '中央大学', aliases: ['Chudai'], city: 'Bunkyo, Tokyo (Korakuen campus)', prefecture: 'Tokyo', region: 'Kanto',
+    id: 'chuo', name: 'Chuo University', localName: '中央大学', aliases: ['Chudai'], city: 'Bunkyo, Tokyo (Korakuen campus)', area: 'Tokyo', region: 'Kanto',
     type: 'private', website: 'https://www.chuo-u.ac.jp/english/', domain: 'chuo-u.ac.jp', qs: null, tier: 3,
     fees: {
       admission: 240000, firstYear: 1065700, basis: "Graduate School of Science and Engineering, 2027 master's entrants",
@@ -50,7 +50,7 @@ export const OTHERS_2: University[] = [
     knownFor: 'Private university whose science and engineering faculty is at Korakuen in central Tokyo.',
   },
   {
-    id: 'hosei', name: 'Hosei University', nameJa: '法政大学', aliases: ['Hosei'], city: 'Koganei, Tokyo', prefecture: 'Tokyo', region: 'Kanto',
+    id: 'hosei', name: 'Hosei University', localName: '法政大学', aliases: ['Hosei'], city: 'Koganei, Tokyo', area: 'Tokyo', region: 'Kanto',
     type: 'private', website: 'https://www.hosei.ac.jp/english/', domain: 'hosei.ac.jp', qs: null, tier: 4,
     fees: {
       admission: 200000, firstYear: 970000, basis: "Graduate School of Science and Engineering, spring 2026 master's entrants",
@@ -61,7 +61,7 @@ export const OTHERS_2: University[] = [
     knownFor: 'Private university in Tokyo; science and engineering is on the Koganei campus, with English-based IIST courses.',
   },
   {
-    id: 'kansai', name: 'Kansai University', nameJa: '関西大学', aliases: ['Kandai'], city: 'Suita, Osaka', prefecture: 'Osaka', region: 'Kansai',
+    id: 'kansai', name: 'Kansai University', localName: '関西大学', aliases: ['Kandai'], city: 'Suita, Osaka', area: 'Osaka', region: 'Kansai',
     type: 'private', website: 'https://www.kansai-u.ac.jp/English/', domain: 'kansai-u.ac.jp', qs: null, tier: 4,
     fees: {
       admission: 130000, firstYear: 1139000, basis: "Graduate School of Science and Engineering, 2026 master's entrants (2-year course)",
@@ -72,7 +72,7 @@ export const OTHERS_2: University[] = [
     knownFor: 'One of the largest private universities in the Kansai region, with a science and engineering faculty in Suita.',
   },
   {
-    id: 'kindai', name: 'Kindai University', nameJa: '近畿大学', aliases: ['Kinki University'], city: 'Higashiosaka, Osaka', prefecture: 'Osaka', region: 'Kansai',
+    id: 'kindai', name: 'Kindai University', localName: '近畿大学', aliases: ['Kinki University'], city: 'Higashiosaka, Osaka', area: 'Osaka', region: 'Kansai',
     type: 'private', website: 'https://www.kindai.ac.jp/english/', domain: 'kindai.ac.jp', qs: null, tier: 4,
     fees: {
       admission: 200000, firstYear: 950000, basis: "Graduate School of Science and Engineering, master's tuition (2026 fee schedule)",
@@ -83,7 +83,7 @@ export const OTHERS_2: University[] = [
     knownFor: 'Large private university based in Osaka, with engineering campuses across western Japan.',
   },
   {
-    id: 'toyota-ti', name: 'Toyota Technological Institute', nameJa: '豊田工業大学', aliases: ['TTI', 'Toyota Tech'], city: 'Nagoya, Aichi', prefecture: 'Aichi', region: 'Chubu',
+    id: 'toyota-ti', name: 'Toyota Technological Institute', localName: '豊田工業大学', aliases: ['TTI', 'Toyota Tech'], city: 'Nagoya, Aichi', area: 'Aichi', region: 'Chubu',
     type: 'private', website: 'https://www.toyota-ti.ac.jp/english/', domain: 'toyota-ti.ac.jp', qs: null, tier: 3,
     fees: {
       admission: 260000, firstYear: 800000, basis: "Graduate School of Engineering master's (fees as of April 2026)",

@@ -1,7 +1,10 @@
 // Guards the data rules: no number without a source, no duplicates, sane values.
 import { describe, it, expect } from 'vitest';
-import { UNIVERSITIES, DEPARTMENT_GAPS } from '.';
+import { UNIVERSITIES, GAPS, COUNTRIES, universitiesIn } from '.';
 import type { Source } from './types';
+
+const JAPAN = universitiesIn('japan');
+const IRELAND = universitiesIn('ireland');
 
 const validSource = (s: Source) => /^https:\/\//.test(s.url) && /^\d{4}-\d{2}$/.test(s.checked) && s.label.length > 5;
 
@@ -20,20 +23,21 @@ describe('university data', () => {
     }
   });
 
-  it('only has plausible yen amounts', () => {
+  it("only has plausible amounts in each country's currency", () => {
     for (const u of UNIVERSITIES) {
+      const { oneTime, firstYear: yearly } = COUNTRIES[u.country].plausible;
       const { admission, firstYear } = u.fees;
-      if (admission !== null) expect(admission, u.id).toBeGreaterThanOrEqual(100000);
-      if (admission !== null) expect(admission, u.id).toBeLessThanOrEqual(500000);
-      if (firstYear !== null) expect(firstYear, u.id).toBeGreaterThanOrEqual(400000);
-      if (firstYear !== null) expect(firstYear, u.id).toBeLessThanOrEqual(3000000);
+      if (admission !== null) expect(admission, u.id).toBeGreaterThanOrEqual(oneTime[0]);
+      if (admission !== null) expect(admission, u.id).toBeLessThanOrEqual(oneTime[1]);
+      if (firstYear !== null) expect(firstYear, u.id).toBeGreaterThanOrEqual(yearly[0]);
+      if (firstYear !== null) expect(firstYear, u.id).toBeLessThanOrEqual(yearly[1]);
     }
   });
 
   it('has a sourced list of real departments for every university, or says why not', () => {
     for (const u of UNIVERSITIES) {
       if (!u.departments) {
-        expect(DEPARTMENT_GAPS[u.id], `${u.id} has no departments and no reason`).toBeTruthy();
+        expect(GAPS[u.id], `${u.id} has no departments and no reason`).toBeTruthy();
         continue;
       }
       expect(validSource(u.departments.source), `${u.id} departments source`).toBe(true);
@@ -42,7 +46,7 @@ describe('university data', () => {
     }
   });
 
-  it('puts every university in the region its prefecture belongs to', () => {
+  it('puts every Japanese university in the region its prefecture belongs to', () => {
     const REGION_OF: Record<string, string> = {
       Hokkaido: 'Hokkaido', Miyagi: 'Tohoku', Fukushima: 'Tohoku',
       Tokyo: 'Kanto', Kanagawa: 'Kanto', Chiba: 'Kanto', Saitama: 'Kanto', Ibaraki: 'Kanto', Gunma: 'Kanto',
@@ -50,21 +54,37 @@ describe('university data', () => {
       Osaka: 'Kansai', Kyoto: 'Kansai', Hyogo: 'Kansai', Nara: 'Kansai', Shiga: 'Kansai',
       Okayama: 'Chugoku', Hiroshima: 'Chugoku', Yamaguchi: 'Chugoku', Kochi: 'Shikoku', Fukuoka: 'Kyushu', Kumamoto: 'Kyushu',
     };
-    for (const u of UNIVERSITIES) {
-      expect(REGION_OF[u.prefecture], `${u.id}: unknown prefecture ${u.prefecture}`).toBeDefined();
-      expect(u.region, `${u.id} (${u.prefecture})`).toBe(REGION_OF[u.prefecture]);
+    for (const u of JAPAN) {
+      expect(REGION_OF[u.area], `${u.id}: unknown prefecture ${u.area}`).toBeDefined();
+      expect(u.region, `${u.id} (${u.area})`).toBe(REGION_OF[u.area]);
     }
   });
 
-  it('has real Japanese names and no nickname shared by two universities', () => {
+  it('puts every Irish university in the province its county belongs to', () => {
+    const PROVINCE_OF: Record<string, string> = { Dublin: 'Leinster', Kildare: 'Leinster', Westmeath: 'Leinster', Cork: 'Munster', Limerick: 'Munster', Waterford: 'Munster', Galway: 'Connacht' };
+    for (const u of IRELAND) {
+      expect(PROVINCE_OF[u.area], `${u.id}: unknown county ${u.area}`).toBeDefined();
+      expect(u.region, `${u.id} (${u.area})`).toBe(PROVINCE_OF[u.area]);
+    }
+  });
+
+  it('only uses the regions and types of its own country', () => {
+    for (const u of UNIVERSITIES) {
+      const c = COUNTRIES[u.country];
+      expect(c.regions, `${u.id} region`).toContain(u.region);
+      expect(c.types.map((t) => t.id), `${u.id} type`).toContain(u.type);
+    }
+  });
+
+  it('has real Japanese names and no nickname shared by two universities in a country', () => {
     // Genuinely shared nicknames: 名大 (Nagoya) and 明大 (Meiji) are both "Meidai".
     const SHARED = new Set(['meidai']);
     const seen = new Map<string, string>();
     for (const u of UNIVERSITIES) {
-      expect(u.nameJa, u.id).toMatch(/大学$/);
+      if (u.country === 'japan') expect(u.localName, u.id).toMatch(/大学$/);
       for (const a of u.aliases) {
-        const key = a.toLowerCase();
-        if (SHARED.has(key)) continue;
+        const key = `${u.country}:${a.toLowerCase()}`;
+        if (SHARED.has(a.toLowerCase())) continue;
         expect(seen.get(key) ?? u.id, `alias "${a}" is used by ${seen.get(key)} and ${u.id}`).toBe(u.id);
         seen.set(key, u.id);
       }

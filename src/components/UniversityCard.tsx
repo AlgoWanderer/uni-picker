@@ -1,11 +1,8 @@
-import { DEPARTMENT_GAPS, type University } from '../data';
+import { GAPS, COUNTRIES, formatMoney, type University } from '../data';
 import { departmentName } from '../lib/courses';
-import { BANDS, type Match } from '../lib/match';
-import { formatYen } from '../lib/filter';
+import { bandOf, type Match } from '../lib/match';
 import Logo from './Logo';
 import TagChip from './TagChip';
-
-const TYPE_LABEL = { national: 'National', public: 'Public', private: 'Private' } as const;
 
 function SourceLink({ label, url, checked }: { label: string; url: string; checked: string }) {
   return (
@@ -18,6 +15,8 @@ function SourceLink({ label, url, checked }: { label: string; url: string; check
 /** Everything we know about one university, each number with its source. */
 export default function UniversityCard({ uni, match, onClose }: { uni: University; match: Match | null; onClose: () => void }) {
   const { fees } = uni;
+  const country = COUNTRIES[uni.country];
+  const typeLabel = country.types.find((t) => t.id === uni.type)?.label;
   return (
     <article aria-labelledby={`${uni.id}-title`} className="space-y-6 rounded-lg border border-stone-200 bg-white p-5 shadow-sm sm:p-6 dark:border-stone-800 dark:bg-stone-900">
       <header className="flex items-start gap-4">
@@ -27,7 +26,7 @@ export default function UniversityCard({ uni, match, onClose }: { uni: Universit
             {uni.name}
           </h2>
           <p className="text-sm text-stone-500">
-            {uni.nameJa} · {uni.city} · {TYPE_LABEL[uni.type]}
+            {[uni.localName, uni.city, typeLabel].filter(Boolean).join(' · ')}
           </p>
           <p className="mt-2 text-stone-700 dark:text-stone-300">{uni.knownFor}</p>
         </div>
@@ -47,12 +46,12 @@ export default function UniversityCard({ uni, match, onClose }: { uni: Universit
         <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">Fees</h3>
         <dl className="grid grid-cols-2 gap-3">
           <div className="rounded-md border border-stone-200 p-3 dark:border-stone-800">
-            <dt className="text-xs text-stone-500">Entrance fee (one-time)</dt>
-            <dd className="text-lg font-semibold tabular-nums">{formatYen(fees.admission)}</dd>
+            <dt className="text-xs text-stone-500">{country.oneTimeFeeLabel}</dt>
+            <dd className="text-lg font-semibold tabular-nums">{formatMoney(fees.admission, uni.country)}</dd>
           </div>
           <div className="rounded-md border border-stone-200 p-3 dark:border-stone-800">
             <dt className="text-xs text-stone-500">First-year fees</dt>
-            <dd className="text-lg font-semibold tabular-nums">{formatYen(fees.firstYear)}</dd>
+            <dd className="text-lg font-semibold tabular-nums">{formatMoney(fees.firstYear, uni.country)}</dd>
           </div>
         </dl>
         <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
@@ -76,7 +75,7 @@ export default function UniversityCard({ uni, match, onClose }: { uni: Universit
             <p className="text-sm text-stone-600 dark:text-stone-400">No verified QS 2027 rank found. Many strong specialist universities sit outside the top 500 or aren't ranked.</p>
           )}
           <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
-            Our selectivity estimate: <strong>{BANDS[uni.tier].label}</strong>
+            Our selectivity estimate: <strong>{bandOf(uni).label}</strong>
           </p>
         </div>
         <div>
@@ -90,13 +89,13 @@ export default function UniversityCard({ uni, match, onClose }: { uni: Universit
           </ul>
           <p className="mt-2 text-xs text-stone-500">
             {uni.coursesApproximate ? 'Approximate: no current department list was found. ' : 'Worked out from the departments below. '}
-            {uni.englishPrograms === true ? 'Has English-taught options.' : uni.englishPrograms === null ? 'English-taught options not confirmed.' : ''}
+            {!country.showEnglishFilter ? '' : uni.englishPrograms === true ? 'Has English-taught options.' : uni.englishPrograms === null ? 'English-taught options not confirmed.' : ''}
           </p>
         </div>
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">Master's departments</h3>
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">{country.departmentsLabel}</h3>
         {uni.departments ? (
           <div className="space-y-3">
             {uni.departments.schools.map((school) => (
@@ -113,9 +112,17 @@ export default function UniversityCard({ uni, match, onClose }: { uni: Universit
             <SourceLink {...uni.departments.source} />
           </div>
         ) : (
-          <p className="text-sm text-stone-600 dark:text-stone-400">{DEPARTMENT_GAPS[uni.id] ?? 'No current department list was found. Check the university site.'}</p>
+          <p className="text-sm text-stone-600 dark:text-stone-400">{GAPS[uni.id] ?? 'No current department list was found. Check the university site.'}</p>
         )}
       </section>
+
+      {uni.entryRequirement && (
+        <section>
+          <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">Published entry requirement</h3>
+          <p className="text-sm text-stone-600 dark:text-stone-400">{uni.entryRequirement.text}</p>
+          <SourceLink {...uni.entryRequirement.source} />
+        </section>
+      )}
 
       <section>
         <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">What students say</h3>

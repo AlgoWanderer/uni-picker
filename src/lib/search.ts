@@ -19,7 +19,7 @@ const normalize = (s: string) =>
 
 /** How well the whole query matches a university's own names; null = no match. */
 function nameScore(u: University, q: string): number | null {
-  const own = [u.name, u.nameJa].map(normalize);
+  const own = [u.name, u.localName ?? ''].map(normalize).filter(Boolean);
   const nicknames = u.aliases.map(normalize);
   // "The University of Tokyo" should match "tokyo" as if the name started with it.
   if (own.some((n) => n.startsWith(q) || n.replace(/^(the)?universityof/, '').startsWith(q))) return 0;
@@ -73,7 +73,7 @@ export function parseQuery(query: string): { courses: Course[]; words: string[] 
 
 const allDepartments = (u: University) => (u.departments?.schools ?? []).flatMap((s) => s.departments);
 // Each name is checked on its own: joined together, "Kyoto"+"Kyoto" would contain "tokyo".
-const identity = (u: University) => [u.name, u.nameJa, ...u.aliases, ...u.city.split(','), u.prefecture].map(normalize);
+const identity = (u: University) => [u.name, u.localName ?? '', ...u.aliases, ...u.city.split(','), u.area].map(normalize).filter(Boolean);
 
 /** Matches a university against a parsed query; null when any part fails. */
 function matchParts(u: University, courses: Course[], wordList: string[]): Omit<SearchHit, 'uni'> | null {

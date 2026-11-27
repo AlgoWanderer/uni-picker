@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { UNIVERSITIES } from '../data';
+import { UNIVERSITIES as ALL_UNIVERSITIES } from '../data';
+
+const UNIVERSITIES = ALL_UNIVERSITIES.filter((u) => u.country === 'japan');
 import { departmentCourses, coursesFromDepartments } from './courses';
 import { search, parseQuery } from './search';
 

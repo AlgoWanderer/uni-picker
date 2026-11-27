@@ -1,18 +1,18 @@
-import type { Course, University } from './types';
+import type { Course, UniversityData } from './types';
 import { QS_ROUNDUP, QS_2027, official } from './sources';
 
 const ALL: Course[] = ['Computer Science', 'Electrical & Electronic', 'Mechanical', 'Civil & Architecture', 'Chemical', 'Materials', 'Aerospace', 'Bio & Biomedical'];
 const withoutAerospace = ALL.filter((c) => c !== 'Aerospace');
 
 /** Public (prefectural/municipal) and private universities. */
-export const OTHERS: University[] = [
+export const OTHERS: UniversityData[] = [
   {
     id: 'tmu',
     name: 'Tokyo Metropolitan University',
-    nameJa: '東京都立大学',
+    localName: '東京都立大学',
     aliases: ['TMU', 'Toritsu'],
     city: 'Hachioji, Tokyo',
-    prefecture: 'Tokyo',
+    area: 'Tokyo',
     region: 'Kanto',
     type: 'public',
     website: 'https://www.tmu.ac.jp/english/',
@@ -33,10 +33,10 @@ export const OTHERS: University[] = [
   {
     id: 'omu',
     name: 'Osaka Metropolitan University',
-    nameJa: '大阪公立大学',
+    localName: '大阪公立大学',
     aliases: ['OMU', 'Osaka City University', 'Osaka Prefecture University'],
     city: 'Sakai, Osaka',
-    prefecture: 'Osaka',
+    area: 'Osaka',
     region: 'Kansai',
     type: 'public',
     website: 'https://www.omu.ac.jp/en/',
@@ -57,10 +57,10 @@ export const OTHERS: University[] = [
   {
     id: 'waseda',
     name: 'Waseda University',
-    nameJa: '早稲田大学',
+    localName: '早稲田大学',
     aliases: ['Soudai'],
     city: 'Shinjuku, Tokyo',
-    prefecture: 'Tokyo',
+    area: 'Tokyo',
     region: 'Kanto',
     type: 'private',
     website: 'https://www.waseda.jp/top/en/',
@@ -81,10 +81,10 @@ export const OTHERS: University[] = [
   {
     id: 'keio',
     name: 'Keio University',
-    nameJa: '慶應義塾大学',
+    localName: '慶應義塾大学',
     aliases: ['Keio', 'Keio Gijuku'],
     city: 'Yokohama, Kanagawa (Yagami campus)',
-    prefecture: 'Kanagawa',
+    area: 'Kanagawa',
     region: 'Kanto',
     type: 'private',
     website: 'https://www.keio.ac.jp/en/',
@@ -105,10 +105,10 @@ export const OTHERS: University[] = [
   {
     id: 'tus',
     name: 'Tokyo University of Science',
-    nameJa: '東京理科大学',
+    localName: '東京理科大学',
     aliases: ['TUS', 'Rikadai'],
     city: 'Katsushika, Tokyo',
-    prefecture: 'Tokyo',
+    area: 'Tokyo',
     region: 'Kanto',
     type: 'private',
     website: 'https://www.tus.ac.jp/en/',
@@ -129,10 +129,10 @@ export const OTHERS: University[] = [
   {
     id: 'sophia',
     name: 'Sophia University',
-    nameJa: '上智大学',
+    localName: '上智大学',
     aliases: ['Jochi'],
     city: 'Chiyoda, Tokyo',
-    prefecture: 'Tokyo',
+    area: 'Tokyo',
     region: 'Kanto',
     type: 'private',
     website: 'https://www.sophia.ac.jp/eng/',
@@ -153,10 +153,10 @@ export const OTHERS: University[] = [
   {
     id: 'ritsumeikan',
     name: 'Ritsumeikan University',
-    nameJa: '立命館大学',
+    localName: '立命館大学',
     aliases: ['Ritsumei'],
     city: 'Kusatsu, Shiga (Biwako-Kusatsu campus)',
-    prefecture: 'Shiga',
+    area: 'Shiga',
     region: 'Kansai',
     type: 'private',
     website: 'https://en.ritsumei.ac.jp/',
@@ -177,10 +177,10 @@ export const OTHERS: University[] = [
   {
     id: 'doshisha',
     name: 'Doshisha University',
-    nameJa: '同志社大学',
+    localName: '同志社大学',
     aliases: ['Doshisha'],
     city: 'Kyotanabe, Kyoto',
-    prefecture: 'Kyoto',
+    area: 'Kyoto',
     region: 'Kansai',
     type: 'private',
     website: 'https://www.doshisha.ac.jp/en/',
@@ -201,10 +201,10 @@ export const OTHERS: University[] = [
   {
     id: 'shibaura',
     name: 'Shibaura Institute of Technology',
-    nameJa: '芝浦工業大学',
+    localName: '芝浦工業大学',
     aliases: ['SIT', 'Shibaura'],
     city: 'Koto, Tokyo',
-    prefecture: 'Tokyo',
+    area: 'Tokyo',
     region: 'Kanto',
     type: 'private',
     website: 'https://www.shibaura-it.ac.jp/en/',

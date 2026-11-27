@@ -1,22 +1,25 @@
-# Japan University Picker
+# Uni Picker
 
-Compare Japanese universities for an engineering master's: fees with their sources, QS 2027 rankings, engineering courses, and a rough **Yes / Maybe / No** fit for your grades.
+Compare universities abroad for an engineering master's: fees with their sources, QS 2027 rankings, courses, and a rough **Yes / Maybe / No** fit for your grades. Pick a country at the top: **Japan** and **Ireland** so far.
 
-- **Search** by university name or nickname ("Todai", "Tokyo Tech"), by course ("aerospace", "computer science"), by a word in a department name ("robotics", "nuclear"), or a mix ("tokyo aerospace"). Each result shows which departments matched.
-- **Filter** by course, region, university type, first-year budget and English-taught options.
+- **Search** by university name or nickname ("Todai", "UCD"), by course ("aerospace", "computer science"), by a word in a department or programme name ("robotics", "energy"), or a mix ("tokyo aerospace", "dublin civil"). Each result shows which departments matched.
+- **Filter** by course, region or province, university type, first-year budget and (Japan) English-taught options.
 - **Enter your grades** as a 10-point CGPA, a 4-point GPA or a percentage.
 - **Every fee and ranking links to its source**, with the month it was checked. Figures the sources don't show say "Not found" instead of a guess.
+- **A FAQ per country** on how admissions actually work there.
 
-The tags are an estimate of grade fit only. Japanese master's admissions are mostly project-based (research plan, supervisor, exams, language scores). The FAQ on the page explains how the tags are worked out.
+The tags are an estimate of grade fit only. Japanese master's admissions are mostly project-based (research plan, supervisor, exams, language scores); Irish ones lean more on grades but each programme sets its own rules. The grade ranges are our own estimate, not published by universities.
 
 ## Data
 
-50 universities (33 national, 4 public, 13 private), checked November 2026, in `src/data/`.
+Checked November 2026, in `src/data/`.
 
-- **Fees** come from each university's official fee pages or PDFs. National universities that charge the government standard (¥282,000 entrance, ¥535,800 a year) cite that standard.
-- **Departments**: each university's real master's departments in its engineering-related graduate schools, from official pages. Course categories are worked out from those names (`src/lib/courses.ts`).
-- **Rankings** are from the QS World University Rankings 2027.
+- **Japan:** 50 universities (33 national, 4 public, 13 private). Fees come from each university's official fee pages or PDFs; national universities that charge the government standard (¥282,000 entrance, ¥535,800 a year) cite that standard. Each university's real master's departments come from official pages.
+- **Ireland:** 12 universities (7 universities, 5 technological universities). Fees are for **non-EU** students on full-time taught programmes, in euro, from official fee pages. Where a page was labelled for another academic year, or only an older list could be read, the card says so. Programme lists come from fee schedules and course pages and may be partial.
+- **Rankings** are from the QS World University Rankings 2027 (Irish technological universities have no QS rank to show).
 - **Checks:** tests in `src/data/data.test.ts` fail if a figure has no source.
+
+Each country's currency, regions, university types, grade bands and wording live in `src/data/countries.ts`. Adding a country means adding an entry there plus its data files.
 
 Found a mistake? Open an issue with a link to an official source.
 
@@ -24,7 +27,7 @@ Found a mistake? Open an issue with a link to an official source.
 
 ```sh
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # http://localhost:5173  (add ?country=ireland to open on Ireland)
 npm test
 npm run build
 ```

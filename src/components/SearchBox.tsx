@@ -1,9 +1,11 @@
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
-import { UNIVERSITIES, type University } from '../data';
+import type { Country, University } from '../data';
 import { search } from '../lib/search';
 import Logo from './Logo';
 
 interface Props {
+  universities: University[];
+  country: Country;
   query: string;
   onQueryChange: (q: string) => void;
   onSelect: (uni: University) => void;
@@ -13,11 +15,11 @@ interface Props {
  * Search by university name or nickname, by course ("aerospace", "computer science") or by a
  * word in a department name ("robotics"). The list below also follows what is typed here.
  */
-export default function SearchBox({ query, onQueryChange, onSelect }: Props) {
+export default function SearchBox({ universities, country, query, onQueryChange, onSelect }: Props) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const listId = useId();
-  const hits = useMemo(() => (query.trim() ? search(UNIVERSITIES, query) : []), [query]);
+  const hits = useMemo(() => (query.trim() ? search(universities, query) : []), [universities, query]);
   const shown = hits.slice(0, 8);
 
   const choose = (uni: University) => {
@@ -55,7 +57,7 @@ export default function SearchBox({ query, onQueryChange, onSelect }: Props) {
           aria-activedescendant={open && shown[active] ? `${listId}-${shown[active].uni.id}` : undefined}
           autoComplete="off"
           value={query}
-          placeholder="e.g. Todai, aerospace, computer science, tokyo robotics…"
+          placeholder={`${country.searchHint.replace(/^Try /, 'e.g. ')}…`}
           onChange={(e) => {
             onQueryChange(e.target.value);
             setActive(0);
@@ -96,7 +98,7 @@ export default function SearchBox({ query, onQueryChange, onSelect }: Props) {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{uni.name}</span>
                 <span className="block truncate text-xs text-stone-500">
-                  {departments.length > 0 ? departments.slice(0, 3).join(' · ') + (departments.length > 3 ? ` +${departments.length - 3} more` : '') : `${uni.nameJa} · ${uni.city}`}
+                  {departments.length > 0 ? departments.slice(0, 3).join(' · ') + (departments.length > 3 ? ` +${departments.length - 3} more` : '') : [uni.localName, uni.city].filter(Boolean).join(' · ')}
                 </span>
               </span>
             </li>

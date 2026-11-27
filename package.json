@@ -1,8 +1,8 @@
 {
-  "name": "japan-uni-picker",
+  "name": "uni-picker",
   "private": true,
   "version": "1.0.0",
-  "description": "Compare Japanese universities for an engineering master's: sourced fees, QS 2027 rankings, courses and a rough GPA fit.",
+  "description": "Compare universities abroad (Japan, Ireland) for an engineering master's: sourced fees, QS 2027 rankings, courses and a rough GPA fit.",
   "author": "Arnav M",
   "type": "module",
   "scripts": {

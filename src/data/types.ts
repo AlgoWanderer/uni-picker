@@ -8,8 +8,12 @@ export interface Source {
   checked: string;
 }
 
-export type UniType = 'national' | 'public' | 'private';
-export type Region = 'Hokkaido' | 'Tohoku' | 'Kanto' | 'Chubu' | 'Kansai' | 'Chugoku' | 'Shikoku' | 'Kyushu';
+export type CountryId = 'japan' | 'ireland';
+
+/** Japan: national / public / private. Ireland: university / technological university. */
+export type UniType = 'national' | 'public' | 'private' | 'university' | 'technological';
+/** Japan's eight regions, or Ireland's four provinces. */
+export type Region = 'Hokkaido' | 'Tohoku' | 'Kanto' | 'Chubu' | 'Kansai' | 'Chugoku' | 'Shikoku' | 'Kyushu' | 'Leinster' | 'Munster' | 'Connacht' | 'Ulster';
 export type Course =
   | 'Computer Science'
   | 'Electrical & Electronic'
@@ -30,7 +34,6 @@ export const COURSES: Course[] = [
   'Aerospace',
   'Bio & Biomedical',
 ];
-export const REGIONS: Region[] = ['Hokkaido', 'Tohoku', 'Kanto', 'Chubu', 'Kansai', 'Chugoku', 'Shikoku', 'Kyushu'];
 
 /**
  * How hard admission usually is, 1 (hardest) to 4. Our own estimate from rankings and
@@ -39,9 +42,9 @@ export const REGIONS: Region[] = ['Hokkaido', 'Tohoku', 'Kanto', 'Chubu', 'Kansa
 export type Tier = 1 | 2 | 3 | 4;
 
 export interface Fees {
-  /** One-time entrance fee in yen; null when the source does not show it. */
+  /** One-time entrance or application fee in the country's currency; null when the source does not show it. */
   admission: number | null;
-  /** Fees for the first year in yen, excluding the entrance fee (tuition plus any mandatory yearly fees). */
+  /** Fees for the first year in the country's currency, excluding the one-time fee (tuition plus any mandatory yearly fees). */
   firstYear: number | null;
   /** Which programme/graduate school and intake year the figures are for. */
   basis: string;
@@ -59,14 +62,17 @@ export interface Departments {
   note?: string;
 }
 
-export interface University {
+/** A university record as written in the data files; the country is added when the data is assembled. */
+export interface UniversityData {
   id: string;
   name: string;
-  nameJa: string;
+  /** The name in the local language (Japanese), when we show one. */
+  localName?: string;
   /** Other names people search for: "Todai", "Tokyo Tech"... */
   aliases: string[];
   city: string;
-  prefecture: string;
+  /** Prefecture (Japan) or county (Ireland). */
+  area: string;
   region: Region;
   type: UniType;
   website: string;
@@ -84,6 +90,12 @@ export interface University {
   coursesApproximate?: boolean;
   /** Whether some engineering master's programmes can be completed in English; null = not confirmed. */
   englishPrograms: boolean | null;
+  /** The published minimum academic requirement for international applicants, when we found one. */
+  entryRequirement?: { text: string; source: Source } | null;
   /** A short summary written by us, not a quote. */
   knownFor: string;
+}
+
+export interface University extends UniversityData {
+  country: CountryId;
 }

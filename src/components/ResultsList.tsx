@@ -1,6 +1,5 @@
-import type { University } from '../data';
-import { BANDS, type Match, type Tag } from '../lib/match';
-import { formatYen } from '../lib/filter';
+import { formatMoney, type University } from '../data';
+import { bandOf, type Match, type Tag } from '../lib/match';
 import Logo from './Logo';
 import TagChip from './TagChip';
 
@@ -51,10 +50,10 @@ export default function ResultsList({ rows, onSelect, selectedId, query = '' }: 
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-baseline gap-x-2">
                     <span className="font-medium">{uni.name}</span>
-                    <span className="text-xs text-stone-500">{uni.nameJa}</span>
+                    {uni.localName && <span className="text-xs text-stone-500">{uni.localName}</span>}
                   </span>
                   <span className="mt-0.5 block text-xs text-stone-500">
-                    {uni.city} · {formatYen(uni.fees.firstYear)} first year{uni.qs ? ` · QS #${uni.qs.rank.replace('=', '')}` : ''}
+                    {uni.city} · {formatMoney(uni.fees.firstYear, uni.country)} first year{uni.qs ? ` · QS #${uni.qs.rank.replace('=', '')}` : ''}
                   </span>
                   {departments.length > 0 ? (
                     <span className="mt-1 block text-xs text-stone-700 dark:text-stone-300">
@@ -63,7 +62,7 @@ export default function ResultsList({ rows, onSelect, selectedId, query = '' }: 
                       {departments.length > 4 && <span className="text-stone-400"> +{departments.length - 4} more</span>}
                     </span>
                   ) : (
-                    <span className="mt-0.5 block text-xs text-stone-400">{BANDS[uni.tier].label}</span>
+                    <span className="mt-0.5 block text-xs text-stone-400">{bandOf(uni).label}</span>
                   )}
                 </span>
                 {match && <TagChip tag={match.tag} />}

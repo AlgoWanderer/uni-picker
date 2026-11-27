@@ -4,7 +4,7 @@ export interface Filters {
   course: Course | 'any';
   types: UniType[]; // empty = all
   regions: Region[]; // empty = all
-  /** Upper limit on first-year fees in yen; null = no limit. */
+  /** Upper limit on first-year fees in the country's currency; null = no limit. */
   maxFirstYear: number | null;
   englishOnly: boolean;
 }

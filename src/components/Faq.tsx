@@ -52,10 +52,6 @@ const FAQ: { q: string; a: ReactNode }[] = [
     a: 'Type a university name or nickname ("Todai", "Tokyo Tech"), a course ("aerospace", "computer science", "civil"), a word from a department name ("robotics", "nuclear", "naval"), or a mix like "tokyo aerospace". Every word has to match, and each result shows which departments matched.',
   },
   {
-    q: 'Are the logos official?',
-    a: 'Logos are each university’s own site icon and belong to them.',
-  },
-  {
     q: 'I found a mistake. What now?',
     a: 'Use "Report a mistake" on the university’s card. Corrections with a link to an official source are added quickly.',
   },

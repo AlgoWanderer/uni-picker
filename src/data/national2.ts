@@ -15,9 +15,9 @@ export const NATIONAL_2: University[] = [
     id: 'chiba', name: 'Chiba University', nameJa: '千葉大学', aliases: ['Chibadai'], city: 'Chiba', prefecture: 'Chiba', region: 'Kanto',
     website: 'https://www.chiba-u.ac.jp/e/', domain: 'chiba-u.ac.jp', tier: 3, courses: BROAD, englishPrograms: true,
     fees: {
-      admission: 282000, firstYear: 642960, basis: "Master's programmes (2025 fee notice)",
+      admission: 282000, firstYear: 642960, basis: "Master's courses, FY2026",
       note: 'Chiba charges more than the national standard of ¥535,800 for undergraduate and graduate students.',
-      source: official('Chiba University: 2025 tuition notice', 'https://www.chiba-u.jp/students/files/pdf/payment_R7_1.pdf'),
+      source: official('Chiba University: notice on tuition and admission fees in FY2026', 'https://www.chiba-u.jp/students/files/pdf/payment_R8_3.pdf'),
     },
     knownFor: 'Large national university next to Tokyo, known for design, architecture and imaging engineering.',
   }),

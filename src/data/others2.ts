@@ -64,9 +64,9 @@ export const OTHERS_2: University[] = [
     id: 'kansai', name: 'Kansai University', nameJa: '関西大学', aliases: ['Kandai'], city: 'Suita, Osaka', prefecture: 'Osaka', region: 'Kansai',
     type: 'private', website: 'https://www.kansai-u.ac.jp/English/', domain: 'kansai-u.ac.jp', qs: null, tier: 4,
     fees: {
-      admission: 130000, firstYear: 819000, basis: "Graduate School of Science and Engineering, 2026 master's entrants",
-      note: '¥409,500 tuition per semester. A small alumni fee is added in the first two years.',
-      source: official('Kansai University: graduate tuition', 'https://www.kansai-u.ac.jp/Gr_sch/tuition/index.html'),
+      admission: 130000, firstYear: 1139000, basis: "Graduate School of Science and Engineering, 2026 master's entrants (2-year course)",
+      note: '¥569,500 tuition per semester, plus a ¥10,000 alumni fee at entry and ¥20,000 in year 2. Kansai graduates do not pay the entrance fee.',
+      source: official('Kansai University: graduate fees 2026', 'https://kansaigradsch.kansai-u.ac.jp/assets/tuition.pdf'),
     },
     courses: BROAD, englishPrograms: null,
     knownFor: 'One of the largest private universities in the Kansai region, with a science and engineering faculty in Suita.',

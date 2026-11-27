@@ -42,6 +42,35 @@ describe('university data', () => {
     }
   });
 
+  it('puts every university in the region its prefecture belongs to', () => {
+    const REGION_OF: Record<string, string> = {
+      Hokkaido: 'Hokkaido', Miyagi: 'Tohoku', Fukushima: 'Tohoku',
+      Tokyo: 'Kanto', Kanagawa: 'Kanto', Chiba: 'Kanto', Saitama: 'Kanto', Ibaraki: 'Kanto', Gunma: 'Kanto',
+      Aichi: 'Chubu', Gifu: 'Chubu', Shizuoka: 'Chubu', Nagano: 'Chubu', Niigata: 'Chubu', Ishikawa: 'Chubu',
+      Osaka: 'Kansai', Kyoto: 'Kansai', Hyogo: 'Kansai', Nara: 'Kansai', Shiga: 'Kansai',
+      Okayama: 'Chugoku', Hiroshima: 'Chugoku', Yamaguchi: 'Chugoku', Kochi: 'Shikoku', Fukuoka: 'Kyushu', Kumamoto: 'Kyushu',
+    };
+    for (const u of UNIVERSITIES) {
+      expect(REGION_OF[u.prefecture], `${u.id}: unknown prefecture ${u.prefecture}`).toBeDefined();
+      expect(u.region, `${u.id} (${u.prefecture})`).toBe(REGION_OF[u.prefecture]);
+    }
+  });
+
+  it('has real Japanese names and no nickname shared by two universities', () => {
+    // Genuinely shared nicknames: 名大 (Nagoya) and 明大 (Meiji) are both "Meidai".
+    const SHARED = new Set(['meidai']);
+    const seen = new Map<string, string>();
+    for (const u of UNIVERSITIES) {
+      expect(u.nameJa, u.id).toMatch(/大学$/);
+      for (const a of u.aliases) {
+        const key = a.toLowerCase();
+        if (SHARED.has(key)) continue;
+        expect(seen.get(key) ?? u.id, `alias "${a}" is used by ${seen.get(key)} and ${u.id}`).toBe(u.id);
+        seen.set(key, u.id);
+      }
+    }
+  });
+
   it('lists at least one course and a working website for each university', () => {
     for (const u of UNIVERSITIES) {
       expect(u.courses.length, u.id).toBeGreaterThan(0);

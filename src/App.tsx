@@ -1,0 +1,89 @@
+import { useMemo, useRef, useState } from 'react';
+import { UNIVERSITIES, DATA_CHECKED, type University } from './data';
+import { applyFilters, NO_FILTERS, type Filters } from './lib/filter';
+import { matchUniversity, rankForGpa, toTenPoint, type Scale } from './lib/match';
+import SearchBox from './components/SearchBox';
+import GpaInput from './components/GpaInput';
+import FilterBar from './components/FilterBar';
+import UniversityCard from './components/UniversityCard';
+import ResultsList, { type Row } from './components/ResultsList';
+import Faq from './components/Faq';
+
+/** Without a GPA, list the most selective first, then by QS rank. */
+function defaultOrder(unis: University[]): Row[] {
+  const rank = (u: University) => (u.qs ? Number.parseInt(u.qs.rank.replace('=', ''), 10) : 10000);
+  return [...unis].sort((a, b) => a.tier - b.tier || rank(a) - rank(b) || a.name.localeCompare(b.name)).map((uni) => ({ uni, match: null }));
+}
+
+export default function App() {
+  const [gpa, setGpa] = useState('');
+  const [scale, setScale] = useState<Scale>('10');
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [selected, setSelected] = useState<University | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const tenPoint = gpa.trim() === '' ? null : toTenPoint(Number(gpa), scale);
+  const rows = useMemo(() => {
+    const visible = applyFilters(UNIVERSITIES, filters);
+    return tenPoint === null ? defaultOrder(visible) : rankForGpa(visible, tenPoint);
+  }, [filters, tenPoint]);
+
+  const select = (uni: University) => {
+    setSelected(uni);
+    requestAnimationFrame(() => cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
+  return (
+    <div className="mx-auto max-w-5xl px-5 pb-16">
+      <header className="border-b border-stone-200 py-5 dark:border-stone-800">
+        <p className="text-sm font-semibold tracking-tight">
+          <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-red-600 align-middle" aria-hidden />
+          Japan University Picker
+        </p>
+      </header>
+
+      <main className="space-y-10 pt-8">
+        <section className="space-y-3">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Where could you study engineering in Japan?</h1>
+          <p className="max-w-3xl text-stone-600 dark:text-stone-400">
+            Compare {UNIVERSITIES.length} Japanese universities for an engineering master's: fees with their sources, rankings, courses, and a rough Yes / Maybe / No
+            for your grades.
+          </p>
+          <p className="max-w-3xl rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100">
+            Admission in Japan is mostly project-based: research plans, supervisors and exams matter as much as grades. The tags are an estimate, not a prediction.{' '}
+            <a href="#faq-title" className="font-medium underline">
+              Why?
+            </a>
+          </p>
+        </section>
+
+        <section className="grid gap-6 md:grid-cols-[1fr_minmax(0,22rem)]">
+          <SearchBox onSelect={select} />
+          <GpaInput
+            value={gpa}
+            scale={scale}
+            onChange={(v, s) => {
+              setGpa(v);
+              setScale(s);
+            }}
+          />
+        </section>
+
+        <FilterBar filters={filters} onChange={setFilters} />
+
+        <div ref={cardRef} className="scroll-mt-4">
+          {selected && <UniversityCard uni={selected} match={tenPoint === null ? null : matchUniversity(selected, tenPoint)} onClose={() => setSelected(null)} />}
+        </div>
+
+        <ResultsList rows={rows} onSelect={select} selectedId={selected?.id} />
+
+        <Faq />
+      </main>
+
+      <footer className="mt-12 border-t border-stone-200 pt-6 text-xs leading-relaxed text-stone-500 dark:border-stone-800">
+        Data last checked {DATA_CHECKED}. Fees, rankings and requirements change; always confirm with the university. Rankings: QS World University Rankings 2027.
+        Logos belong to their universities.
+      </footer>
+    </div>
+  );
+}

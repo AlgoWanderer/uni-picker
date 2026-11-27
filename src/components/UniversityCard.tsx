@@ -1,4 +1,5 @@
-import type { University } from '../data';
+import { DEPARTMENT_GAPS, type University } from '../data';
+import { departmentName } from '../lib/courses';
 import { BANDS, type Match } from '../lib/match';
 import { formatYen } from '../lib/filter';
 import Logo from './Logo';
@@ -87,8 +88,33 @@ export default function UniversityCard({ uni, match, onClose }: { uni: Universit
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-stone-500">Approximate list. {uni.englishPrograms === true ? 'Has English-taught options. ' : uni.englishPrograms === null ? 'English-taught options not confirmed. ' : ''}Confirm programmes on the university site.</p>
+          <p className="mt-2 text-xs text-stone-500">
+            {uni.coursesApproximate ? 'Approximate: no current department list was found. ' : 'Worked out from the departments below. '}
+            {uni.englishPrograms === true ? 'Has English-taught options.' : uni.englishPrograms === null ? 'English-taught options not confirmed.' : ''}
+          </p>
         </div>
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">Master's departments</h3>
+        {uni.departments ? (
+          <div className="space-y-3">
+            {uni.departments.schools.map((school) => (
+              <div key={school.name}>
+                <p className="text-sm font-medium">{school.name}</p>
+                <ul className="mt-1 grid gap-x-6 gap-y-0.5 text-sm text-stone-600 sm:grid-cols-2 dark:text-stone-400">
+                  {school.departments.map((d) => (
+                    <li key={departmentName(d)}>{departmentName(d)}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {uni.departments.note && <p className="text-xs text-stone-500">{uni.departments.note}</p>}
+            <SourceLink {...uni.departments.source} />
+          </div>
+        ) : (
+          <p className="text-sm text-stone-600 dark:text-stone-400">{DEPARTMENT_GAPS[uni.id] ?? 'No current department list was found. Check the university site.'}</p>
+        )}
       </section>
 
       <section>

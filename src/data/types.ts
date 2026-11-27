@@ -49,6 +49,16 @@ export interface Fees {
   source: Source;
 }
 
+/** A master's department; a plain name is mapped to courses by keywords (src/lib/courses.ts). */
+export type Department = string | { name: string; courses: Course[] };
+
+/** The real master's departments of a university's engineering-related graduate schools. */
+export interface Departments {
+  schools: { name: string; departments: Department[] }[];
+  source: Source;
+  note?: string;
+}
+
 export interface University {
   id: string;
   name: string;
@@ -65,8 +75,13 @@ export interface University {
   qs: { rank: string; edition: string; source: Source } | null;
   tier: Tier;
   fees: Fees;
-  /** Engineering fields with master's programmes. Approximate: confirm on the university site. */
+  /**
+   * Engineering fields with master's programmes. Worked out from `departments` when we have them;
+   * otherwise a hand-made approximation (and `coursesApproximate` is set).
+   */
   courses: Course[];
+  departments?: Departments | null;
+  coursesApproximate?: boolean;
   /** Whether some engineering master's programmes can be completed in English; null = not confirmed. */
   englishPrograms: boolean | null;
   /** A short summary written by us, not a quote. */

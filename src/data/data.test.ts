@@ -1,6 +1,6 @@
 // Guards the data rules: no number without a source, no duplicates, sane values.
 import { describe, it, expect } from 'vitest';
-import { UNIVERSITIES } from '.';
+import { UNIVERSITIES, DEPARTMENT_GAPS } from '.';
 import type { Source } from './types';
 
 const validSource = (s: Source) => /^https:\/\//.test(s.url) && /^\d{4}-\d{2}$/.test(s.checked) && s.label.length > 5;
@@ -27,6 +27,18 @@ describe('university data', () => {
       if (admission !== null) expect(admission, u.id).toBeLessThanOrEqual(500000);
       if (firstYear !== null) expect(firstYear, u.id).toBeGreaterThanOrEqual(400000);
       if (firstYear !== null) expect(firstYear, u.id).toBeLessThanOrEqual(3000000);
+    }
+  });
+
+  it('has a sourced list of real departments for every university, or says why not', () => {
+    for (const u of UNIVERSITIES) {
+      if (!u.departments) {
+        expect(DEPARTMENT_GAPS[u.id], `${u.id} has no departments and no reason`).toBeTruthy();
+        continue;
+      }
+      expect(validSource(u.departments.source), `${u.id} departments source`).toBe(true);
+      expect(u.departments.schools.flatMap((s) => s.departments).length, u.id).toBeGreaterThan(0);
+      expect(u.courses.length, `${u.id}: no department maps to a course`).toBeGreaterThan(0);
     }
   });
 

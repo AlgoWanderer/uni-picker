@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { UNIVERSITIES } from '../data';
 import { toTenPoint, matchUniversity, rankForGpa, BANDS } from './match';
-import { applyFilters, searchUniversities, NO_FILTERS } from './filter';
+import { applyFilters, NO_FILTERS } from './filter';
+import { search } from './search';
+
+const searchUniversities = (unis: typeof UNIVERSITIES, q: string) => search(unis, q).map((h) => h.uni);
 
 const byId = (id: string) => UNIVERSITIES.find((u) => u.id === id)!;
 

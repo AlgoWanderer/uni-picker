@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import { UNIVERSITIES, DATA_CHECKED, type University } from './data';
 import { applyFilters, NO_FILTERS, type Filters } from './lib/filter';
 import { matchUniversity, rankForGpa, toTenPoint, type Scale } from './lib/match';
+import { search } from './lib/search';
+import { departmentsForCourse } from './lib/courses';
 import SearchBox from './components/SearchBox';
 import GpaInput from './components/GpaInput';
 import FilterBar from './components/FilterBar';
@@ -20,13 +22,31 @@ export default function App() {
   const [scale, setScale] = useState<Scale>('10');
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [selected, setSelected] = useState<University | null>(null);
+  const [query, setQuery] = useState('');
   const cardRef = useRef<HTMLDivElement>(null);
 
   const tenPoint = gpa.trim() === '' ? null : toTenPoint(Number(gpa), scale);
   const rows = useMemo(() => {
-    const visible = applyFilters(UNIVERSITIES, filters);
-    return tenPoint === null ? defaultOrder(visible) : rankForGpa(visible, tenPoint);
-  }, [filters, tenPoint]);
+    const visible = new Set(applyFilters(UNIVERSITIES, filters));
+    // Departments to show on each row: what the search matched, else those in the chosen course.
+    const matched = new Map<string, string[]>();
+    let list: University[];
+    if (query.trim()) {
+      const hits = search(UNIVERSITIES, query).filter((h) => visible.has(h.uni));
+      hits.forEach((h) => matched.set(h.uni.id, h.departments));
+      list = hits.map((h) => h.uni);
+    } else {
+      list = [...visible];
+    }
+    const departmentsOf = (u: University) => {
+      const fromSearch = matched.get(u.id) ?? [];
+      return fromSearch.length > 0 || filters.course === 'any' ? fromSearch : departmentsForCourse(u.departments, filters.course);
+    };
+    // A search keeps its own order (best match first) unless grades are entered.
+    const ordered: Row[] =
+      tenPoint !== null ? rankForGpa(list, tenPoint) : query.trim() ? list.map((uni) => ({ uni, match: null })) : defaultOrder(list);
+    return ordered.map((r) => ({ ...r, departments: departmentsOf(r.uni) }));
+  }, [filters, tenPoint, query]);
 
   const select = (uni: University) => {
     setSelected(uni);
@@ -58,7 +78,7 @@ export default function App() {
         </section>
 
         <section className="grid gap-6 md:grid-cols-[1fr_minmax(0,22rem)]">
-          <SearchBox onSelect={select} />
+          <SearchBox query={query} onQueryChange={setQuery} onSelect={select} />
           <GpaInput
             value={gpa}
             scale={scale}
@@ -75,7 +95,7 @@ export default function App() {
           {selected && <UniversityCard uni={selected} match={tenPoint === null ? null : matchUniversity(selected, tenPoint)} onClose={() => setSelected(null)} />}
         </div>
 
-        <ResultsList rows={rows} onSelect={select} selectedId={selected?.id} />
+        <ResultsList rows={rows} onSelect={select} selectedId={selected?.id} query={query} />
 
         <Faq />
       </main>

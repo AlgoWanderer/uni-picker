@@ -44,8 +44,16 @@ const FAQ: { q: string; a: ReactNode }[] = [
     a: "We don't copy student reviews from other sites. Each university has a short summary we wrote ourselves and a link to search for student opinions.",
   },
   {
-    q: 'Are the logos and course lists official?',
-    a: 'Logos are each university’s own site icon and belong to them. Course lists and English-programme flags are approximate; always confirm on the university site.',
+    q: 'Where do the departments and courses come from?',
+    a: "Each university's master's departments in its engineering-related graduate schools come from its official pages, linked on the card. Names are the university's English names or our translations of the Japanese ones. The course categories (Aerospace, Computer Science…) are worked out from those department names, so a search for \"aerospace\" only shows universities that actually have an aerospace department. English-programme flags are less certain: confirm them on the university site.",
+  },
+  {
+    q: 'How does the search work?',
+    a: 'Type a university name or nickname ("Todai", "Tokyo Tech"), a course ("aerospace", "computer science", "civil"), a word from a department name ("robotics", "nuclear", "naval"), or a mix like "tokyo aerospace". Every word has to match, and each result shows which departments matched.',
+  },
+  {
+    q: 'Are the logos official?',
+    a: 'Logos are each university’s own site icon and belong to them.',
   },
   {
     q: 'I found a mistake. What now?',

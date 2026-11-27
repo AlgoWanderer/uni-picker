@@ -17,6 +17,8 @@ function Num({ id, label, value, placeholder, step, onChange }: { id: string; la
         step={step ?? 'any'}
         value={value ?? ''}
         placeholder={placeholder}
+        // Scrolling over a focused number box would otherwise nudge the value.
+        onWheel={(e) => e.currentTarget.blur()}
         onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
         className={input}
       />

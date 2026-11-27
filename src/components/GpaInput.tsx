@@ -28,6 +28,8 @@ export default function GpaInput({ value, scale, onChange }: Props) {
           step={meta.step}
           value={value}
           placeholder={scale === 'percent' ? 'e.g. 78' : scale === '4' ? 'e.g. 3.3' : 'e.g. 8.2'}
+          // Scrolling over a focused number box would otherwise nudge the value (7.0 became 6.87).
+          onWheel={(e) => e.currentTarget.blur()}
           onChange={(e) => onChange(e.target.value, scale)}
           aria-invalid={invalid}
           aria-describedby="gpa-help"

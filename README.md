@@ -7,6 +7,9 @@ Compare universities abroad for an engineering master's: fees with their sources
 - **Enter your grades** as a 10-point CGPA, a 4-point GPA or a percentage.
 - **Every fee and ranking links to its source**, with the month it was checked. Figures the sources don't show say "Not found" instead of a guess.
 - **A FAQ per country** on how admissions actually work there.
+- **Shortlist and compare:** star universities, compare up to four side by side, and see an estimated total cost in rupees (tuition, living costs, flights and setup; every assumption is editable). Saved in your browser only.
+- **Share or print:** copy a link to your list, or print / save as PDF a clean A4 report with fees, rankings, costs, sources and copyright on every page. Open `?report=1&list=...` to see the report on screen.
+- **Scholarships and an application checklist** per country, each with the official source and what the page showed.
 
 The tags are an estimate of grade fit only. Japanese master's admissions are mostly project-based (research plan, supervisor, exams, language scores); Irish ones lean more on grades but each programme sets its own rules. The grade ranges are our own estimate, not published by universities.
 
@@ -36,4 +39,4 @@ Built with React, TypeScript, Vite and Tailwind CSS.
 
 ## Author
 
-Built by [Arnav M](https://github.com/AlgoWanderer).
+© 2026 Arnav M. All rights reserved. Built by [Arnav M](https://github.com/AlgoWanderer).

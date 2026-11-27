@@ -152,7 +152,7 @@ export const IRELAND: UniversityData[] = [
       admission: null,
       firstYear: 25000,
       basis: 'MEng and engineering MSc programmes, non-EU full-time. The page labels this table 2027-28',
-      note: 'DCU has advertised a €5,000 fee reduction for eligible non-EU students on some engineering programmes: check its scholarship page.',
+      note: "DCU's engineering and computing scholarship takes €4,400 off 2027–28 non-EU tuition on four programmes (see the Scholarships tab).",
       source: official('DCU: postgraduate fees', 'https://www.dcu.ie/fees/postgraduate-fees-2024-25-fees-are-subject-annual-increase'),
     },
     courses: ALL,

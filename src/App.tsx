@@ -1,15 +1,24 @@
 import { useMemo, useRef, useState } from 'react';
-import { COUNTRIES, COUNTRY_LIST, DATA_CHECKED, universitiesIn, type CountryId, type University } from './data';
+import { COUNTRIES, COUNTRY_LIST, DATA_CHECKED, UNIVERSITIES, universitiesIn, type CountryId, type University } from './data';
 import { applyFilters, NO_FILTERS, type Filters } from './lib/filter';
 import { matchUniversity, rankForGpa, toTenPoint, type Scale } from './lib/match';
 import { search } from './lib/search';
 import { departmentsForCourse } from './lib/courses';
+import { parseList, shareUrl, useSaved } from './lib/store';
 import SearchBox from './components/SearchBox';
 import GpaInput from './components/GpaInput';
 import FilterBar from './components/FilterBar';
 import UniversityCard from './components/UniversityCard';
 import ResultsList, { type Row } from './components/ResultsList';
 import Faq from './components/Faq';
+import ShortlistView from './components/ShortlistView';
+import ScholarshipsView from './components/ScholarshipsView';
+import ChecklistView from './components/ChecklistView';
+import ShareDialog from './components/ShareDialog';
+import PrintReport from './components/PrintReport';
+import SiteFooter from './components/SiteFooter';
+
+type Tab = 'explore' | 'shortlist' | 'scholarships' | 'checklist';
 
 /** Without a GPA, list the most selective first, then by QS rank. */
 function defaultOrder(unis: University[]): Row[] {
@@ -19,6 +28,9 @@ function defaultOrder(unis: University[]): Row[] {
 
 /** The country in the address (?country=ireland), so a link opens on it. */
 const countryFromUrl = (): CountryId => (new URLSearchParams(window.location.search).get('country') === 'ireland' ? 'ireland' : 'japan');
+
+const KNOWN = new Set(UNIVERSITIES.map((u) => u.id));
+const BY_ID = new Map(UNIVERSITIES.map((u) => [u.id, u]));
 
 export default function App() {
   const [countryId, setCountryId] = useState<CountryId>(countryFromUrl);
@@ -30,6 +42,16 @@ export default function App() {
   const [selected, setSelected] = useState<University | null>(null);
   const [query, setQuery] = useState('');
   const cardRef = useRef<HTMLDivElement>(null);
+
+  const { saved, update, toggleShortlist, toggleCompare, toggleChecked } = useSaved();
+  // A link with ?list=a,b,c opens that list, which stays unsaved until the reader saves it.
+  const [sharedIds, setSharedIds] = useState<string[] | null>(() => {
+    const ids = parseList(window.location.search, KNOWN);
+    return ids.length > 0 ? ids : null;
+  });
+  const [tab, setTab] = useState<Tab>(sharedIds ? 'shortlist' : 'explore');
+  const [shareOpen, setShareOpen] = useState(false);
+  const reportMode = new URLSearchParams(window.location.search).get('report') === '1';
 
   const tenPoint = gpa.trim() === '' ? null : toTenPoint(Number(gpa), scale);
   const rows = useMemo(() => {
@@ -68,68 +90,182 @@ export default function App() {
     requestAnimationFrame(() => cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 
-  return (
-    <div className="mx-auto max-w-5xl px-5 pb-16">
-      <header className="border-b border-stone-200 py-5 dark:border-stone-800">
-        <p className="text-sm font-semibold tracking-tight">
-          <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-stone-900 align-middle dark:bg-stone-100" aria-hidden />
-          Uni Picker
-        </p>
-        <nav aria-label="Country" className="mt-4 flex flex-wrap gap-2">
-          {COUNTRY_LIST.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={c.id === countryId}
-              onClick={() => switchCountry(c.id)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium ${c.id === countryId ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900' : 'border-stone-300 hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800'}`}
-            >
-              {c.name}
-            </button>
-          ))}
-        </nav>
-      </header>
+  /** From the shortlist, jump to a university's card on the Explore tab. */
+  const openUniversity = (uni: University) => {
+    if (uni.country !== countryId) {
+      setCountryId(uni.country);
+      setFilters(NO_FILTERS);
+      setQuery('');
+    }
+    setTab('explore');
+    select(uni);
+  };
 
-      <main className="space-y-10 pt-8">
-        <section className="space-y-3">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{country.heading}</h1>
-          <p className="max-w-3xl text-stone-600 dark:text-stone-400">
-            {country.intro.replace('{n}', String(universities.length))}
-          </p>
-          <p className="max-w-3xl rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100">
-            {country.caution}{' '}
-            <a href="#faq-title" className="font-medium underline">
-              Why?
-            </a>
-          </p>
-        </section>
+  const shownIds = sharedIds ?? saved.shortlist;
+  const shortlisted = shownIds.map((id) => BY_ID.get(id)).filter((u): u is University => u !== undefined);
+  const starred = new Set(saved.shortlist);
 
-        <section className="grid gap-6 md:grid-cols-[1fr_minmax(0,22rem)]">
-          <SearchBox universities={universities} country={country} query={query} onQueryChange={setQuery} onSelect={select} />
-          <GpaInput
-            value={gpa}
-            scale={scale}
-            onChange={(v, s) => {
-              setGpa(v);
-              setScale(s);
-            }}
-          />
-        </section>
+  const saveShared = () => {
+    update((s) => ({ shortlist: [...new Set([...s.shortlist, ...(sharedIds ?? [])])] }));
+    setSharedIds(null);
+    window.history.replaceState(null, '', window.location.pathname);
+  };
+  const dismissShared = () => {
+    setSharedIds(null);
+    window.history.replaceState(null, '', window.location.pathname);
+  };
+  const print = () => {
+    setShareOpen(false);
+    window.setTimeout(() => {
+      // Mark the page so the print styles show the report instead of the app, then clear it.
+      document.body.dataset.print = 'report';
+      const done = () => {
+        delete document.body.dataset.print;
+        window.removeEventListener('afterprint', done);
+      };
+      window.addEventListener('afterprint', done);
+      window.print();
+    }, 150);
+  };
 
-        <FilterBar filters={filters} onChange={setFilters} country={country} />
-
-        <div ref={cardRef} className="scroll-mt-4">
-          {selected && <UniversityCard uni={selected} match={tenPoint === null ? null : matchUniversity(selected, tenPoint)} onClose={() => setSelected(null)} />}
+  // The report on its own, as a sheet of paper: what "Print or save as PDF" produces.
+  if (reportMode) {
+    return (
+      <div className="min-h-screen bg-stone-300 px-3 py-5 print:bg-white print:p-0">
+        <div className="mx-auto flex max-w-[210mm] items-center justify-between pb-3 print:hidden">
+          <a href={window.location.pathname} className="text-sm font-medium text-stone-900 underline">
+            ← Back to Uni Picker
+          </a>
+          <button type="button" onClick={() => window.print()} className="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white">
+            Print or save as PDF
+          </button>
         </div>
+        <PrintReport unis={shortlisted} tenPoint={tenPoint} cost={saved.cost} name={saved.name} preview />
+      </div>
+    );
+  }
 
-        <ResultsList rows={rows} onSelect={select} selectedId={selected?.id} query={query} />
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'explore', label: 'Explore' },
+    { id: 'shortlist', label: `Shortlist${saved.shortlist.length ? ` (${saved.shortlist.length})` : ''}` },
+    { id: 'scholarships', label: 'Scholarships' },
+    { id: 'checklist', label: 'Checklist' },
+  ];
 
-        <Faq country={country} />
-      </main>
+  return (
+    <>
+      <div className="app-shell mx-auto max-w-5xl px-5 pb-16">
+        <header className="border-b border-stone-200 pt-5 dark:border-stone-800">
+          <p className="text-sm font-semibold tracking-tight">
+            <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-stone-900 align-middle dark:bg-stone-100" aria-hidden />
+            Uni Picker
+          </p>
+          {tab !== 'shortlist' && (
+            <nav aria-label="Country" className="mt-4 flex flex-wrap gap-2">
+              {COUNTRY_LIST.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={c.id === countryId}
+                  onClick={() => switchCountry(c.id)}
+                  className={`rounded-full border px-4 py-1.5 text-sm font-medium ${c.id === countryId ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900' : 'border-stone-300 hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800'}`}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </nav>
+          )}
+          <nav aria-label="Sections" className="-mb-px mt-4 flex gap-1 overflow-x-auto">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-current={t.id === tab ? 'page' : undefined}
+                onClick={() => setTab(t.id)}
+                className="whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-stone-500 hover:text-stone-900 aria-[current=page]:border-stone-900 aria-[current=page]:text-stone-900 dark:hover:text-stone-100 dark:aria-[current=page]:border-stone-100 dark:aria-[current=page]:text-stone-100"
+              >
+                {t.label}
+              </button>
+            ))}
+          </nav>
+        </header>
 
-      <footer className="mt-12 border-t border-stone-200 pt-6 text-xs leading-relaxed text-stone-500 dark:border-stone-800">
-        Data last checked {DATA_CHECKED}. {country.footer}
-      </footer>
-    </div>
+        <main className="space-y-10 pt-8">
+          {tab === 'explore' && (
+            <>
+              <section className="space-y-3">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{country.heading}</h1>
+                <p className="max-w-3xl text-stone-600 dark:text-stone-400">{country.intro.replace('{n}', String(universities.length))}</p>
+                <p className="max-w-3xl rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100">
+                  {country.caution}{' '}
+                  <a href="#faq-title" className="font-medium underline">
+                    Why?
+                  </a>
+                </p>
+              </section>
+
+              <section className="grid gap-6 md:grid-cols-[1fr_minmax(0,22rem)]">
+                <SearchBox universities={universities} country={country} query={query} onQueryChange={setQuery} onSelect={select} />
+                <GpaInput
+                  value={gpa}
+                  scale={scale}
+                  onChange={(v, s) => {
+                    setGpa(v);
+                    setScale(s);
+                  }}
+                />
+              </section>
+
+              <FilterBar filters={filters} onChange={setFilters} country={country} />
+
+              <div ref={cardRef} className="scroll-mt-4">
+                {selected && (
+                  <UniversityCard
+                    uni={selected}
+                    match={tenPoint === null ? null : matchUniversity(selected, tenPoint)}
+                    starred={starred.has(selected.id)}
+                    onToggleStar={() => toggleShortlist(selected.id)}
+                    onClose={() => setSelected(null)}
+                  />
+                )}
+              </div>
+
+              <ResultsList rows={rows} onSelect={select} selectedId={selected?.id} query={query} starred={starred} onToggleStar={toggleShortlist} />
+
+              <Faq country={country} />
+            </>
+          )}
+
+          {tab === 'shortlist' && (
+            <ShortlistView
+              unis={shortlisted}
+              compare={saved.compare}
+              tenPoint={tenPoint}
+              cost={saved.cost}
+              name={saved.name}
+              shared={sharedIds !== null}
+              onSaveShared={saveShared}
+              onDismissShared={dismissShared}
+              onToggleShortlist={toggleShortlist}
+              onToggleCompare={toggleCompare}
+              onCost={(cost) => update(() => ({ cost }))}
+              onName={(name) => update(() => ({ name }))}
+              onShare={() => setShareOpen(true)}
+              onClear={() => update(() => ({ shortlist: [], compare: [] }))}
+              onOpen={openUniversity}
+              onGoScholarships={() => setTab('scholarships')}
+            />
+          )}
+
+          {tab === 'scholarships' && <ScholarshipsView country={countryId} />}
+          {tab === 'checklist' && <ChecklistView country={countryId} checked={saved.checked} onToggle={toggleChecked} />}
+        </main>
+
+        <SiteFooter note={`Data last checked ${DATA_CHECKED}. ${country.footer}`} />
+      </div>
+
+      <ShareDialog open={shareOpen} url={shareUrl(shownIds)} count={shortlisted.length} onClose={() => setShareOpen(false)} onPrint={print} />
+      {shortlisted.length > 0 && <PrintReport unis={shortlisted} tenPoint={tenPoint} cost={saved.cost} name={saved.name} />}
+    </>
   );
 }

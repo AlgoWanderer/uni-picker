@@ -1,6 +1,7 @@
 import { formatMoney, type University } from '../data';
 import { bandOf, type Match, type Tag } from '../lib/match';
 import Logo from './Logo';
+import StarButton from './StarButton';
 import TagChip from './TagChip';
 
 export interface Row {
@@ -13,7 +14,7 @@ export interface Row {
 const SUMMARY: Record<Tag, string> = { Yes: 'good fits', Maybe: 'worth a try', No: 'long shots' };
 
 /** Every university that passes the filters, with its tag when a GPA was entered. */
-export default function ResultsList({ rows, onSelect, selectedId, query = '' }: { rows: Row[]; onSelect: (u: University) => void; selectedId?: string; query?: string }) {
+export default function ResultsList({ rows, onSelect, selectedId, query = '', starred, onToggleStar }: { rows: Row[]; onSelect: (u: University) => void; selectedId?: string; query?: string; starred: Set<string>; onToggleStar: (id: string) => void }) {
   const counts = rows.reduce<Record<string, number>>((acc, r) => (r.match ? { ...acc, [r.match.tag]: (acc[r.match.tag] ?? 0) + 1 } : acc), {});
   const hasGpa = rows.some((r) => r.match);
 
@@ -40,11 +41,11 @@ export default function ResultsList({ rows, onSelect, selectedId, query = '' }: 
       ) : (
         <ul className="divide-y divide-stone-200 overflow-hidden rounded-lg border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900">
           {rows.map(({ uni, match, departments = [] }) => (
-            <li key={uni.id}>
+            <li key={uni.id} className="flex items-start">
               <button
                 onClick={() => onSelect(uni)}
                 aria-current={uni.id === selectedId}
-                className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-stone-50 aria-[current=true]:bg-stone-100 dark:hover:bg-stone-800 dark:aria-[current=true]:bg-stone-800"
+                className="flex min-w-0 flex-1 items-start gap-3 px-4 py-3 text-left hover:bg-stone-50 aria-[current=true]:bg-stone-100 dark:hover:bg-stone-800 dark:aria-[current=true]:bg-stone-800"
               >
                 <Logo uni={uni} size={36} />
                 <span className="min-w-0 flex-1">
@@ -67,6 +68,7 @@ export default function ResultsList({ rows, onSelect, selectedId, query = '' }: 
                 </span>
                 {match && <TagChip tag={match.tag} />}
               </button>
+              <StarButton on={starred.has(uni.id)} name={uni.name} onToggle={() => onToggleStar(uni.id)} className="mr-2 mt-2.5" />
             </li>
           ))}
         </ul>

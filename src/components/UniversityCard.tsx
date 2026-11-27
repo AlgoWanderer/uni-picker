@@ -3,6 +3,7 @@ import { departmentName } from '../lib/courses';
 import { bandOf, type Match } from '../lib/match';
 import Logo from './Logo';
 import TagChip from './TagChip';
+import StarButton from './StarButton';
 
 function SourceLink({ label, url, checked }: { label: string; url: string; checked: string }) {
   return (
@@ -13,7 +14,7 @@ function SourceLink({ label, url, checked }: { label: string; url: string; check
 }
 
 /** Everything we know about one university, each number with its source. */
-export default function UniversityCard({ uni, match, onClose }: { uni: University; match: Match | null; onClose: () => void }) {
+export default function UniversityCard({ uni, match, starred, onToggleStar, onClose }: { uni: University; match: Match | null; starred: boolean; onToggleStar: () => void; onClose: () => void }) {
   const { fees } = uni;
   const country = COUNTRIES[uni.country];
   const typeLabel = country.types.find((t) => t.id === uni.type)?.label;
@@ -30,6 +31,7 @@ export default function UniversityCard({ uni, match, onClose }: { uni: Universit
           </p>
           <p className="mt-2 text-stone-700 dark:text-stone-300">{uni.knownFor}</p>
         </div>
+        <StarButton on={starred} name={uni.name} onToggle={onToggleStar} />
         <button onClick={onClose} aria-label="Close" className="rounded p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800">
           ✕
         </button>

@@ -1,6 +1,7 @@
 // Everything that differs between countries: currency, regions, university types, budgets,
 // the GPA bands and the wording. The rest of the app reads from here, so adding a country
-// means adding one entry here plus its data files.
+// means adding one entry here plus its data files (and the country's costs, FAQ, scholarships and
+// checklist).
 import type { CountryId, Region, Tier, UniType } from './types';
 
 export interface Band {
@@ -14,6 +15,8 @@ export interface Band {
 export interface Country {
   id: CountryId;
   name: string;
+  /** "Japanese", "Irish"...: used in headings. */
+  adjective: string;
   currency: string;
   regionLabel: string;
   anywhere: string;
@@ -49,6 +52,7 @@ export const COUNTRIES: Record<CountryId, Country> = {
   japan: {
     id: 'japan',
     name: 'Japan',
+    adjective: 'Japanese',
     currency: '¥',
     regionLabel: 'Region',
     anywhere: 'Anywhere in Japan',
@@ -78,6 +82,7 @@ export const COUNTRIES: Record<CountryId, Country> = {
   ireland: {
     id: 'ireland',
     name: 'Ireland',
+    adjective: 'Irish',
     currency: '€',
     regionLabel: 'Province',
     anywhere: 'Anywhere in Ireland',
@@ -106,9 +111,69 @@ export const COUNTRIES: Record<CountryId, Country> = {
     searchHint: 'Try "UCD", "civil" or "dublin robotics"',
     footer: 'Fees are for non-EU students on full-time taught programmes and change every year; always confirm with the university. Rankings: QS World University Rankings 2027. Logos belong to their universities.',
   },
+  sweden: {
+    id: 'sweden',
+    name: 'Sweden',
+    adjective: 'Swedish',
+    currency: 'SEK ',
+    regionLabel: 'Part of Sweden',
+    anywhere: 'Anywhere in Sweden',
+    regions: ['Götaland', 'Svealand', 'Norrland'],
+    types: [
+      { id: 'university', label: 'University' },
+      { id: 'technical', label: 'Technical university' },
+    ],
+    budgets: [
+      { value: 150000, label: 'Up to SEK 150,000' },
+      { value: 170000, label: 'Up to SEK 170,000' },
+      { value: 190000, label: 'Up to SEK 190,000' },
+    ],
+    // Swedish master's admission is a ranking of applicants on grades and relevant courses, so the
+    // bands sit between Japan's and Ireland's; the most popular programmes fill with strong grades.
+    bands: bands({ 1: [8.0, 7.0], 2: [7.5, 6.5], 3: [7.0, 6.0], 4: [6.5, 5.5] }),
+    oneTimeFeeLabel: 'Application fee',
+    departmentsLabel: "Master's programmes",
+    plausible: { oneTime: [0, 2000], firstYear: [80000, 300000] },
+    showEnglishFilter: false,
+    heading: 'Where could you study engineering in Sweden?',
+    intro: 'Compare {n} Swedish universities for an engineering master\'s: non-EU fees with their sources, rankings, programmes, and a rough fit level for your grades.',
+    borderlineHint: 'Swedish universities rank applicants on grades and relevant courses (maths, programming), and your motivation letter can matter for popular programmes.',
+    caution: 'Swedish master\'s admissions rank applicants on their grades and the courses they took, through one national application round. Fees are for non-EU students. The tags are an estimate, not a prediction.',
+    searchHint: 'Try "KTH", "machine learning" or "gothenburg software"',
+    footer: 'Fees are for non-EU students on two-year master\'s programmes and change every year; always confirm with the university. Rankings: QS World University Rankings 2027. Logos belong to their universities.',
+  },
+  germany: {
+    id: 'germany',
+    name: 'Germany',
+    adjective: 'German',
+    currency: '€',
+    regionLabel: 'State',
+    anywhere: 'Anywhere in Germany',
+    regions: ['Baden-Württemberg', 'Bavaria', 'Berlin', 'Hesse', 'Lower Saxony', 'North Rhine-Westphalia', 'Saxony'],
+    // Every German university listed so far is one of the TU9 technical universities.
+    types: [{ id: 'technical', label: 'Technical university (TU9)' }],
+    budgets: [
+      { value: 1000, label: 'Up to €1,000 (semester fees only)' },
+      { value: 4000, label: 'Up to €4,000' },
+      { value: 15000, label: 'Up to €15,000' },
+    ],
+    // German public universities admit on grades converted to the German scale, and the top
+    // technical universities are among the most selective in Europe for Indian applicants.
+    bands: bands({ 1: [8.5, 7.5], 2: [8.0, 7.0], 3: [7.5, 6.5], 4: [7.0, 6.0] }),
+    oneTimeFeeLabel: 'Application fee',
+    departmentsLabel: "Master's programmes",
+    plausible: { oneTime: [0, 200], firstYear: [100, 15000] },
+    showEnglishFilter: true,
+    heading: 'Where could you study engineering in Germany?',
+    intro: 'Compare {n} German universities for an engineering master\'s: fees and semester contributions with their sources, rankings, programmes, and a rough fit level for your grades.',
+    borderlineHint: 'German universities convert your grades to their own scale, and a matching bachelor\'s (credits in the right subjects) can decide it.',
+    caution: 'German master\'s admissions look closely at your grades and whether your bachelor\'s matches the programme, and many programmes are taught in German. Most public universities charge no tuition, but some do. The tags are an estimate, not a prediction.',
+    searchHint: 'Try "TUM", "automotive" or "munich informatics"',
+    footer: 'Fees are for non-EU students; most German public universities charge only a semester contribution, which changes every semester. Always confirm with the university. Rankings: QS World University Rankings 2027. Logos belong to their universities.',
+  },
 };
 
-export const COUNTRY_LIST: Country[] = [COUNTRIES.japan, COUNTRIES.ireland];
+export const COUNTRY_LIST: Country[] = [COUNTRIES.japan, COUNTRIES.ireland, COUNTRIES.sweden, COUNTRIES.germany];
 
 /** The amount in the country's currency, or "Not found" when the source did not show it. */
 export function formatMoney(n: number | null, country: CountryId): string {

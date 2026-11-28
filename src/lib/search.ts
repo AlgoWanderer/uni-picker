@@ -64,7 +64,7 @@ words('Aerospace', 'aerospace aero aeronautics aeronautical astronautics space a
 words('Bio & Biomedical', 'bio biomedical biotech biotechnology bioengineering biology medical');
 
 // Words that add nothing ("engineering" alone would match every university).
-const STOP = new Set(['engineering', 'eng', 'science', 'sciences', 'of', 'and', 'in', 'the', 'for', 'master', 'masters', 'msc', 'mtech', 'university', 'univ', 'uni', 'department', 'dept', 'program', 'programme', 'course', 'courses', 'japan', 'japanese']);
+const STOP = new Set(['engineering', 'eng', 'science', 'sciences', 'of', 'and', 'in', 'the', 'for', 'master', 'masters', 'msc', 'mtech', 'university', 'univ', 'uni', 'department', 'dept', 'program', 'programme', 'course', 'courses', 'japan', 'japanese', 'sweden', 'swedish', 'germany', 'german']);
 
 /** Splits a query into course categories, computer-science specializations and the remaining words. */
 export function parseQuery(query: string): { courses: Course[]; specs: CsSpec[]; words: string[] } {

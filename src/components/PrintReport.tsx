@@ -3,7 +3,7 @@ import { FX_DEFAULT } from '../data/costs';
 import { SCHOLARSHIPS } from '../data/scholarships';
 import { departmentName } from '../lib/courses';
 import { specsOf } from '../lib/specs';
-import { estimateCost, formatInr, type CostSettings } from '../lib/cost';
+import { CURRENCY_OF, estimateCost, formatInr, FX_INPUTS, type CostSettings } from '../lib/cost';
 import { bandOf, matchUniversity, TAG_LABEL } from '../lib/match';
 import { AUTHOR, COPYRIGHT_YEAR } from '../lib/brand';
 
@@ -98,9 +98,11 @@ export default function PrintReport({ unis, tenPoint, cost, name, preview = fals
         </tbody>
       </table>
       <p className="note">
-        Estimated total = tuition for every year + one-time fee + living costs + a one-off allowance for flights, visa and setup, converted to rupees at {countries.includes('ireland') ? `₹${cost.fx.EUR} per €1` : ''}
-        {countries.length === 2 ? ' and ' : ''}
-        {countries.includes('japan') ? `₹${cost.fx.JPY} per ¥1` : ''} (default rates from {FX_DEFAULT.asOf}).
+        Estimated total = tuition for every year + one-time fee + living costs + a one-off allowance for flights, visa and setup, converted to rupees at{' '}
+        {FX_INPUTS.filter((f) => countries.some((c) => CURRENCY_OF[c] === f.code))
+          .map((f) => `₹${cost.fx[f.code]} per ${f.unit}`)
+          .join(' and ')}{' '}
+        (default rates from {FX_DEFAULT.asOf}).
         {hasMissingFee && ' Where a one-time fee was not found it is left out.'}
       </p>
 

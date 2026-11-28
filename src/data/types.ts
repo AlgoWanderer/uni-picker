@@ -8,12 +8,19 @@ export interface Source {
   checked: string;
 }
 
-export type CountryId = 'japan' | 'ireland';
+export type CountryId = 'japan' | 'ireland' | 'sweden' | 'germany';
 
-/** Japan: national / public / private. Ireland: university / technological university. */
-export type UniType = 'national' | 'public' | 'private' | 'university' | 'technological';
-/** Japan's eight regions, or Ireland's four provinces. */
-export type Region = 'Hokkaido' | 'Tohoku' | 'Kanto' | 'Chubu' | 'Kansai' | 'Chugoku' | 'Shikoku' | 'Kyushu' | 'Leinster' | 'Munster' | 'Connacht' | 'Ulster';
+/**
+ * Japan: national / public / private. Ireland: university / technological university.
+ * Sweden and Germany: university / technical university.
+ */
+export type UniType = 'national' | 'public' | 'private' | 'university' | 'technological' | 'technical';
+/** Japan's eight regions, Ireland's four provinces, Sweden's three lands, or a German state. */
+export type Region =
+  | 'Hokkaido' | 'Tohoku' | 'Kanto' | 'Chubu' | 'Kansai' | 'Chugoku' | 'Shikoku' | 'Kyushu'
+  | 'Leinster' | 'Munster' | 'Connacht' | 'Ulster'
+  | 'Götaland' | 'Svealand' | 'Norrland'
+  | 'Baden-Württemberg' | 'Bavaria' | 'Berlin' | 'Hesse' | 'Lower Saxony' | 'North Rhine-Westphalia' | 'Saxony';
 export type Course =
   | 'Computer Science'
   | 'Electrical & Electronic'
@@ -105,12 +112,12 @@ export interface Departments {
 export interface UniversityData {
   id: string;
   name: string;
-  /** The name in the local language (Japanese), when we show one. */
+  /** The name in the local language (Japanese, Swedish, German), when we show one. */
   localName?: string;
   /** Other names people search for: "Todai", "Tokyo Tech"... */
   aliases: string[];
   city: string;
-  /** Prefecture (Japan) or county (Ireland). */
+  /** Prefecture (Japan), county (Ireland, Sweden) or state (Germany). */
   area: string;
   region: Region;
   type: UniType;

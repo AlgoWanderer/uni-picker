@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { UNIVERSITIES, CS_GAPS, CS_SPECS } from '../data';
-import { SPECIALIZATIONS } from '../data/specializations';
+import { SPECIALIZATIONS as SPECS_JP_IE } from '../data/specializations';
+import { SWEDEN_GERMANY_SPECIALIZATIONS } from '../data/sweden-germany-specializations';
 import { applyFilters, NO_FILTERS } from './filter';
 import { hasSpecData, itemsForSpec, specsOf } from './specs';
 import { parseQuery, search } from './search';
@@ -10,6 +11,7 @@ import { DEFAULT_COST_SETTINGS, defaultLiving, estimateCost, formatInr } from '.
 import { parseList, shareUrl } from './store';
 
 const byId = (id: string) => UNIVERSITIES.find((u) => u.id === id)!;
+const SPECIALIZATIONS = { ...SPECS_JP_IE, ...SWEDEN_GERMANY_SPECIALIZATIONS };
 const FX = DEFAULT_COST_SETTINGS.fx;
 
 describe('cost estimate', () => {
@@ -38,7 +40,7 @@ describe('cost estimate', () => {
   });
 
   it('lets the reader change years, living cost and exchange rates', () => {
-    const c = estimateCost(byId('ucd'), { fx: { EUR: 100, JPY: 1 }, living: { ireland: 1000 }, years: { ireland: 2 } })!;
+    const c = estimateCost(byId('ucd'), { fx: { EUR: 100, JPY: 1, SEK: 1 }, living: { ireland: 1000 }, years: { ireland: 2 } })!;
     expect(c.total).toBe(29500 * 2 + 1000 * 24 + 2000);
     expect(c.totalInr).toBe(c.total * 100);
   });
@@ -86,7 +88,7 @@ describe('scholarships and checklist data', () => {
 
   it('has a checklist for each country, with unique ids and known phases', () => {
     expect(new Set(CHECKLIST.map((s) => s.id)).size).toBe(CHECKLIST.length);
-    for (const country of ['japan', 'ireland'] as const) {
+    for (const country of ['japan', 'ireland', 'sweden', 'germany'] as const) {
       const steps = CHECKLIST.filter((s) => s.country === country);
       expect(steps.length).toBeGreaterThan(5);
       for (const s of steps) {

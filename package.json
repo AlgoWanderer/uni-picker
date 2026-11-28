@@ -2,7 +2,7 @@
   "name": "uni-picker",
   "private": true,
   "version": "1.0.0",
-  "description": "Compare universities abroad (Japan, Ireland) for an engineering master's: sourced fees, QS 2027 rankings, courses and a rough GPA fit.",
+  "description": "Compare universities abroad (Japan, Ireland, Sweden, Germany) for an engineering master's: sourced fees, QS 2027 rankings, courses and a rough GPA fit.",
   "author": "Arnav M",
   "type": "module",
   "scripts": {

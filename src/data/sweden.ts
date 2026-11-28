@@ -133,7 +133,7 @@ export const SWEDEN: UniversityData[] = [
     type: 'university',
     website: 'https://liu.se/en',
     domain: 'liu.se',
-    qs: qs('308', 'TopUniversities: Linköping University (QS 2027 #308)', 'https://www.topuniversities.com/universities/linkoping-university'),
+    qs: qs('308', 'Third-party (TopUniversities): Linköping University, QS 2027 #308', 'https://www.topuniversities.com/universities/linkoping-university'),
     tier: 2,
     fees: {
       admission: APPLICATION_FEE,

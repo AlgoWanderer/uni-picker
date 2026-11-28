@@ -57,7 +57,7 @@ export const GERMANY: UniversityData[] = [
     type: 'technical',
     website: 'https://www.rwth-aachen.de/',
     domain: 'rwth-aachen.de',
-    qs: qs('104', 'I am Expat: top German universities in QS 2027', QS_IAMEXPAT),
+    qs: qs('104', 'Third-party (I am Expat): top German universities in QS 2027', QS_IAMEXPAT),
     tier: 1,
     fees: {
       admission: null,
@@ -81,7 +81,7 @@ export const GERMANY: UniversityData[] = [
     type: 'technical',
     website: 'https://www.kit.edu/english/',
     domain: 'kit.edu',
-    qs: qs('110', 'I am Expat: top German universities in QS 2027', QS_IAMEXPAT),
+    qs: qs('110', 'Third-party (I am Expat): top German universities in QS 2027', QS_IAMEXPAT),
     tier: 1,
     fees: {
       admission: null,
@@ -109,7 +109,7 @@ export const GERMANY: UniversityData[] = [
     type: 'technical',
     website: 'https://www.tu.berlin/en/',
     domain: 'tu.berlin',
-    qs: qs('=158', 'I am Expat: top German universities in QS 2027', QS_IAMEXPAT),
+    qs: qs('=158', 'Third-party (I am Expat): top German universities in QS 2027', QS_IAMEXPAT),
     tier: 2,
     fees: {
       admission: 75,
@@ -137,7 +137,7 @@ export const GERMANY: UniversityData[] = [
     type: 'technical',
     website: 'https://tu-dresden.de/',
     domain: 'tu-dresden.de',
-    qs: qs('=185', 'I am Expat: top German universities in QS 2027', QS_IAMEXPAT),
+    qs: qs('=185', 'Third-party (I am Expat): top German universities in QS 2027', QS_IAMEXPAT),
     tier: 2,
     fees: {
       admission: 75,
@@ -161,7 +161,7 @@ export const GERMANY: UniversityData[] = [
     type: 'technical',
     website: 'https://www.tu-darmstadt.de/',
     domain: 'tu-darmstadt.de',
-    qs: qs('250', 'study.eu: best universities in Germany (QS 2027 column)', QS_STUDY_EU),
+    qs: qs('250', 'Third-party (study.eu): best universities in Germany, QS 2027 column', QS_STUDY_EU),
     tier: 2,
     fees: {
       admission: null,
@@ -217,7 +217,7 @@ export const GERMANY: UniversityData[] = [
     type: 'technical',
     website: 'https://www.uni-hannover.de/en/',
     domain: 'uni-hannover.de',
-    qs: qs('470', 'study.eu: best universities in Germany (QS 2027 column)', QS_STUDY_EU),
+    qs: qs('470', 'Third-party (study.eu): best universities in Germany, QS 2027 column', QS_STUDY_EU),
     tier: 3,
     fees: {
       admission: null,

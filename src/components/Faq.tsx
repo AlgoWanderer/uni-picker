@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { DATA_CHECKED, type Country } from '../data';
+import { DATA_CHECKED, type Country, type CountryId } from '../data';
 import { STRONG_MARGIN } from '../lib/match';
+import { GERMANY_ADMISSIONS_FAQ, SWEDEN_ADMISSIONS_FAQ } from './faqSwedenGermany';
 
 type Item = { q: string; a: ReactNode };
 
@@ -155,8 +156,41 @@ const IRELAND_ADMISSIONS_FAQ: Item[] = [
   },
 ];
 
+/** Site answers that differ between the countries with named programmes (all but Japan). */
+const PROGRAMME_COUNTRY_TEXT: Record<Exclude<CountryId, 'japan'>, { tags: string; fees: string; firstYear: string; programmes: string; search: string }> = {
+  ireland: {
+    tags: "Better than for Japan, because Irish taught master's lean more on grades, but still rough. Each programme sets its own entry rules, popular programmes can ask for more, and your English score, background and personal statement matter too. Where a university publishes a minimum, we show it on its card.",
+    fees: `From each university's official fee page or fee schedule, for non-EU students on full-time taught programmes. Every figure links to its source, and where a page was labelled for a different academic year (some already show 2027/28), or we could only read an older list, the card says so. The data was last checked in ${DATA_CHECKED}. Fees differ by programme and change every year, so confirm the row for your course.`,
+    firstYear: 'Annual tuition plus any compulsory yearly levy the fee table includes (the card says which). The application fee, where we found one, is shown separately. Living costs, health insurance and visa costs are extra.',
+    programmes: "Irish universities have named programmes rather than departments. We list the engineering and computing master's we could read on each university's fee schedule or course pages, linked on the card, so a list may be partial. The course categories (Aerospace, Computer Science…) are worked out from those programme names. Where we couldn't read a list, the card says the courses are approximate.",
+    search: 'Type a university name or nickname ("UCD", "Trinity"), a course ("aerospace", "computer science", "civil"), a word from a programme name ("robotics", "energy", "biomedical"), or a mix like "dublin civil". Every word has to match, and each result shows which programmes matched.',
+  },
+  sweden: {
+    tags: 'Rough. Swedish universities rank eligible applicants mainly on grades and relevant courses, so grades matter, but missing a specific course requirement rules you out whatever your grades, and popular programmes fill with very strong applicants. Where a university publishes a requirement, we show it on its card.',
+    fees: `From each university's official fee or programme page, for non-EU students. Swedish universities publish the fee for the whole two-year programme or per semester; we show half the programme fee as the first-year figure, and the card says which programmes and intake it is for. The data was last checked in ${DATA_CHECKED}. Fees differ by programme, so confirm yours.`,
+    firstYear: 'Half the two-year tuition fee (tuition is the same each year and paid per semester). The SEK 900 application fee is shown separately; it is paid once per application round, however many programmes you apply to. Living costs, the residence permit and insurance are extra.',
+    programmes: "Swedish universities have named programmes rather than departments. We list the English-taught engineering and computing master's we could read on each university's programme pages, linked on the card, so a list may be partial. The course categories (Aerospace, Computer Science…) are worked out from those programme names.",
+    search: 'Type a university name or nickname ("KTH", "Chalmers"), a course ("aerospace", "computer science", "civil"), a word from a programme name ("robotics", "energy", "embedded"), or a mix like "stockholm machine". Every word has to match, and each result shows which programmes matched.',
+  },
+  germany: {
+    tags: "Rough. German universities look closely at grades, converted to the German scale, but also at whether your bachelor's matches the programme, and some add tests or interviews. Where a university publishes a requirement, we show it on its card.",
+    fees: `From each university's official fee, semester-contribution or programme page. Most charge non-EU students no tuition, only a semester contribution; TUM and the universities in Baden-Württemberg charge tuition too. Where a page only showed another semester, or did not show the contribution at all, the card says so. The data was last checked in ${DATA_CHECKED}. Contributions change every semester.`,
+    firstYear: 'Two semesters of tuition (where charged) plus two semester contributions (student services, student union, and usually a transport ticket). The application fee, where we found one, is shown separately; uni-assist charges €75 for the first programme. Living costs, health insurance and the blocked account for the visa are extra.',
+    programmes: "German universities have named programmes rather than departments. We list the engineering and computing master's we could read on each university's programme pages, linked on the card, so a list may be partial; many lists cover only the English-taught programmes, and the language is shown where a list mixes both. The course categories (Aerospace, Computer Science…) are worked out from those programme names.",
+    search: 'Type a university name or nickname ("TUM", "RWTH", "KIT"), a course ("aerospace", "computer science", "civil"), a word from a programme name ("automotive", "robotics", "embedded"), or a mix like "munich informatics". Every word has to match, and each result shows which programmes matched.',
+  },
+};
+
+const ADMISSIONS_FAQ: Record<CountryId, Item[]> = {
+  japan: JAPAN_ADMISSIONS_FAQ,
+  ireland: IRELAND_ADMISSIONS_FAQ,
+  sweden: SWEDEN_ADMISSIONS_FAQ,
+  germany: GERMANY_ADMISSIONS_FAQ,
+};
+
 function siteFaq(country: Country): Item[] {
   const isJapan = country.id === 'japan';
+  const other = country.id === 'japan' ? null : PROGRAMME_COUNTRY_TEXT[country.id];
   return [
     {
       q: 'Is a "Strong fit" a guarantee I will get in?',
@@ -175,8 +209,8 @@ function siteFaq(country: Country): Item[] {
         ]
       : [
           {
-            q: 'How reliable are the tags for Ireland?',
-            a: 'Better than for Japan, because Irish taught master\'s lean more on grades, but still rough. Each programme sets its own entry rules, popular programmes can ask for more, and your English score, background and personal statement matter too. Where a university publishes a minimum, we show it on its card.',
+            q: `How reliable are the tags for ${country.name}?`,
+            a: other!.tags,
           },
         ]),
     {
@@ -199,13 +233,13 @@ function siteFaq(country: Country): Item[] {
       q: 'Where do the fees come from, and are they current?',
       a: isJapan
         ? `From each university's official fee pages or PDFs, or, for national universities, the government standard that most of them charge. Every figure links to its source. The data was last checked in ${DATA_CHECKED}. Fees change most years and differ between graduate schools, so confirm with the university before you plan your budget.`
-        : `From each university's official fee page or fee schedule, for non-EU students on full-time taught programmes. Every figure links to its source, and where a page was labelled for a different academic year (some already show 2027/28), or we could only read an older list, the card says so. The data was last checked in ${DATA_CHECKED}. Fees differ by programme and change every year, so confirm the row for your course.`,
+        : other!.fees,
     },
     {
       q: 'What do "first-year fees" include?',
       a: isJapan
         ? 'Tuition plus any compulsory yearly fees (facilities, registration, insurance) for the first year, not counting the one-time entrance fee. Living costs, health insurance and exam fees are extra.'
-        : 'Annual tuition plus any compulsory yearly levy the fee table includes (the card says which). The application fee, where we found one, is shown separately. Living costs, health insurance and visa costs are extra.',
+        : other!.firstYear,
     },
     {
       q: 'Where are the reviews?',
@@ -215,7 +249,7 @@ function siteFaq(country: Country): Item[] {
       q: isJapan ? 'Where do the departments and courses come from?' : 'Where do the programmes and courses come from?',
       a: isJapan
         ? "Each university's master's departments in its engineering-related graduate schools come from its official pages, linked on the card. Names are the university's English names or our translations of the Japanese ones. The course categories (Aerospace, Computer Science…) are worked out from those department names, so a search for \"aerospace\" only shows universities that actually have an aerospace department. English-programme flags are less certain: confirm them on the university site."
-        : "Irish universities have named programmes rather than departments. We list the engineering and computing master's we could read on each university's fee schedule or course pages, linked on the card, so a list may be partial. The course categories (Aerospace, Computer Science…) are worked out from those programme names. Where we couldn't read a list, the card says the courses are approximate.",
+        : other!.programmes,
     },
     {
       q: 'How are the computer science specializations worked out?',
@@ -225,7 +259,7 @@ function siteFaq(country: Country): Item[] {
       q: 'How does the search work?',
       a: isJapan
         ? 'Type a university name or nickname ("Todai", "Tokyo Tech"), a course ("aerospace", "computer science", "civil"), a word from a department name ("robotics", "nuclear", "naval"), or a mix like "tokyo aerospace". Every word has to match, and each result shows which departments matched.'
-        : 'Type a university name or nickname ("UCD", "Trinity"), a course ("aerospace", "computer science", "civil"), a word from a programme name ("robotics", "energy", "biomedical"), or a mix like "dublin civil". Every word has to match, and each result shows which programmes matched.',
+        : other!.search,
     },
     {
       q: 'I found a mistake. What now?',
@@ -261,7 +295,7 @@ export default function Faq({ country }: { country: Country }) {
       <h2 id="faq-title" className="text-xl font-semibold">
         Frequently asked questions
       </h2>
-      <Group title={`How ${country.name === 'Japan' ? 'Japanese' : 'Irish'} master's admissions work`} items={country.id === 'japan' ? JAPAN_ADMISSIONS_FAQ : IRELAND_ADMISSIONS_FAQ} />
+      <Group title={`How ${country.adjective} master's admissions work`} items={ADMISSIONS_FAQ[country.id]} />
       <Group title="About this site" items={siteFaq(country)} />
     </section>
   );

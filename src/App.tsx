@@ -27,8 +27,11 @@ function defaultOrder(unis: University[]): Row[] {
   return [...unis].sort((a, b) => a.tier - b.tier || rank(a) - rank(b) || a.name.localeCompare(b.name)).map((uni) => ({ uni, match: null }));
 }
 
-/** The country in the address (?country=ireland), so a link opens on it. */
-const countryFromUrl = (): CountryId => (new URLSearchParams(window.location.search).get('country') === 'ireland' ? 'ireland' : 'japan');
+/** The country in the address (?country=ireland), so a link opens on it; Japan when absent or unknown. */
+const countryFromUrl = (): CountryId => {
+  const id = new URLSearchParams(window.location.search).get('country');
+  return COUNTRY_LIST.find((c) => c.id === id)?.id ?? 'japan';
+};
 
 const KNOWN = new Set(UNIVERSITIES.map((u) => u.id));
 const BY_ID = new Map(UNIVERSITIES.map((u) => [u.id, u]));

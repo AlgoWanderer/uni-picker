@@ -5,6 +5,8 @@ import type { Source } from './types';
 
 const JAPAN = universitiesIn('japan');
 const IRELAND = universitiesIn('ireland');
+const SWEDEN = universitiesIn('sweden');
+const GERMANY = universitiesIn('germany');
 
 const validSource = (s: Source) => /^https:\/\//.test(s.url) && /^\d{4}-\d{2}$/.test(s.checked) && s.label.length > 5;
 
@@ -66,6 +68,18 @@ describe('university data', () => {
       expect(PROVINCE_OF[u.area], `${u.id}: unknown county ${u.area}`).toBeDefined();
       expect(u.region, `${u.id} (${u.area})`).toBe(PROVINCE_OF[u.area]);
     }
+  });
+
+  it('puts every Swedish university in the land its county belongs to', () => {
+    const LAND_OF: Record<string, string> = { Stockholm: 'Svealand', Uppsala: 'Svealand', Skåne: 'Götaland', 'Västra Götaland': 'Götaland', Östergötland: 'Götaland', Norrbotten: 'Norrland' };
+    for (const u of SWEDEN) {
+      expect(LAND_OF[u.area], `${u.id}: unknown county ${u.area}`).toBeDefined();
+      expect(u.region, `${u.id} (${u.area})`).toBe(LAND_OF[u.area]);
+    }
+  });
+
+  it('files every German university under its own state', () => {
+    for (const u of GERMANY) expect(u.region, u.id).toBe(u.area);
   });
 
   it('only uses the regions and types of its own country', () => {

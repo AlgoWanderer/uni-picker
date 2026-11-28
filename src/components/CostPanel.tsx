@@ -1,6 +1,6 @@
 import { COUNTRIES, type CountryId } from '../data';
 import { COST_BASIS, FX_DEFAULT } from '../data/costs';
-import { DEFAULT_COST_SETTINGS, type CostSettings } from '../lib/cost';
+import { CURRENCY_OF, DEFAULT_COST_SETTINGS, FX_INPUTS, type CostSettings, type Currency } from '../lib/cost';
 
 const input = 'w-28 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm tabular-nums dark:border-stone-700 dark:bg-stone-900';
 
@@ -28,7 +28,8 @@ function Num({ id, label, value, placeholder, step, onChange }: { id: string; la
 
 /** The assumptions behind every cost estimate, all editable. */
 export default function CostPanel({ countries, settings, onChange }: { countries: CountryId[]; settings: CostSettings; onChange: (s: CostSettings) => void }) {
-  const setFx = (k: 'EUR' | 'JPY', n: number | null) => onChange({ ...settings, fx: { ...settings.fx, [k]: n ?? DEFAULT_COST_SETTINGS.fx[k] } });
+  const currencies = new Set(countries.map((c) => CURRENCY_OF[c]));
+  const setFx = (k: Currency, n: number | null) => onChange({ ...settings, fx: { ...settings.fx, [k]: n ?? DEFAULT_COST_SETTINGS.fx[k] } });
   const setCountry = (c: CountryId, patch: { years?: number | null; living?: number | null }) =>
     onChange({
       ...settings,
@@ -41,8 +42,9 @@ export default function CostPanel({ countries, settings, onChange }: { countries
       <summary className="cursor-pointer font-medium">Cost assumptions (change any of them)</summary>
       <div className="mt-4 space-y-5">
         <div className="flex flex-wrap items-end gap-4">
-          {countries.includes('ireland') && <Num id="fx-eur" label="₹ per €1" value={settings.fx.EUR} step={0.01} onChange={(n) => setFx('EUR', n)} />}
-          {countries.includes('japan') && <Num id="fx-jpy" label="₹ per ¥1" value={settings.fx.JPY} step={0.0001} onChange={(n) => setFx('JPY', n)} />}
+          {FX_INPUTS.filter((f) => currencies.has(f.code)).map((f) => (
+            <Num key={f.code} id={`fx-${f.code.toLowerCase()}`} label={`₹ per ${f.unit}`} value={settings.fx[f.code]} step={f.step} onChange={(n) => setFx(f.code, n)} />
+          ))}
           <p className="max-w-md pb-1.5 text-xs text-stone-500">
             Defaults are from{' '}
             <a className="underline" href={FX_DEFAULT.source.url} target="_blank" rel="noreferrer">
